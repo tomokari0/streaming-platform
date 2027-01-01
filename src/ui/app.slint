@@ -112,244 +112,114 @@ export component MainWindow {
 
                         // Main Navigation Items
                         NavItem {
-                            id: "home"
-                            label: "Inicio"
-                            icon: "assets/icons/home.svg"
-                            active: root.current-screen == Screen.Home
-                            collapsed: root.sidebar-collapsed
-                            clicked => root.navigate(Screen.Home)
+                            id: "home";
+                            label: "Inicio";
+                            icon: "assets/icons/home.svg";
+                            active: root.current-screen == Screen.Home;
+                            collapsed: root.sidebar-collapsed;
+                            clicked => root.navigate(Screen.Home);
                         }
 
                         NavItem {
-                            id: "browse"
-                            label: "Explorar"
-                            icon: "assets/icons/compass.svg"
-                            active: root.current-screen == Screen.Browse
-                            collapsed: root.sidebar-collapsed
-                            clicked => root.navigate(Screen.Browse)
+                            id: "browse";
+                            label: "Explorar";
+                            icon: "assets/icons/compass.svg";
+                            active: root.current-screen == Screen.Browse;
+                            collapsed: root.sidebar-collapsed;
+                            clicked => root.navigate(Screen.Browse);
                         }
 
                         NavItem {
-                            id: "categories"
-                            label: "Categorías"
-                            icon: "assets/icons/grid.svg"
-                            active: root.current-screen == Screen.Categories
-                            collapsed: root.sidebar-collapsed
-                            clicked => root.navigate(Screen.Categories)
-                        }
-
-                        Rectangle {
-                            width: 100%;
-                            height: 1px;
-                            background: ThemeColors.surface-border;
-                            margin: 8px 0px;
-                            visible: !root.sidebar-collapsed
+                            id: "categories";
+                            label: "Categorías";
+                            icon: "assets/icons/grid.svg";
+                            active: root.current-screen == Screen.Categories;
+                            collapsed: root.sidebar-collapsed;
+                            clicked => root.navigate(Screen.Categories);
                         }
 
                         NavItem {
-                            id: "continue-watching"
-                            label: "Continuar viendo"
-                            icon: "assets/icons/play-circle.svg"
-                            active: root.current-screen == Screen.ContinueWatching
-                            collapsed: root.sidebar-collapsed
-                            clicked => root.navigate(Screen.ContinueWatching)
+                            id: "continue";
+                            label: "Continuar viendo";
+                            icon: "assets/icons/play-circle.svg";
+                            active: root.current-screen == Screen.ContinueWatching;
+                            collapsed: root.sidebar-collapsed;
+                            clicked => root.navigate(Screen.ContinueWatching);
                         }
 
                         NavItem {
-                            id: "my-list"
-                            label: "Mi lista"
-                            icon: "assets/icons/bookmark.svg"
-                            active: root.current-screen == Screen.MyList
-                            collapsed: root.sidebar-collapsed
-                            clicked => root.navigate(Screen.MyList)
+                            id: "mylist";
+                            label: "Mi lista";
+                            icon: "assets/icons/plus.svg";
+                            active: root.current-screen == Screen.MyList;
+                            collapsed: root.sidebar-collapsed;
+                            clicked => root.navigate(Screen.MyList);
                         }
 
                         NavItem {
-                            id: "history"
-                            label: "Historial"
-                            icon: "assets/icons/history.svg"
-                            active: root.current-screen == Screen.History
-                            collapsed: root.sidebar-collapsed
-                            clicked => root.navigate(Screen.History)
-                        }
-
-                        Rectangle {
-                            width: 100%;
-                            height: 1px;
-                            background: ThemeColors.surface-border;
-                            margin: 16px 0px;
-                            visible: !root.sidebar-collapsed
+                            id: "history";
+                            label: "Historial";
+                            icon: "assets/icons/history.svg";
+                            active: root.current-screen == Screen.History;
+                            collapsed: root.sidebar-collapsed;
+                            clicked => root.navigate(Screen.History);
                         }
 
                         NavItem {
-                            id: "profile"
-                            label: "Perfil"
-                            icon: "assets/icons/user.svg"
-                            active: root.current-screen == Screen.Profile
-                            collapsed: root.sidebar-collapsed
-                            clicked => root.navigate(Screen.Profile)
+                            id: "profile";
+                            label: "Perfil";
+                            icon: "assets/icons/user.svg";
+                            active: root.current-screen == Screen.Profile;
+                            collapsed: root.sidebar-collapsed;
+                            clicked => root.navigate(Screen.Profile);
                         }
 
                         NavItem {
-                            id: "settings"
-                            label: "Configuración"
-                            icon: "assets/icons/settings.svg"
-                            active: root.current-screen == Screen.Settings
-                            collapsed: root.sidebar-collapsed
-                            clicked => root.navigate(Screen.Settings)
+                            id: "settings";
+                            label: "Configuración";
+                            icon: "assets/icons/settings.svg";
+                            active: root.current-screen == Screen.Settings;
+                            collapsed: root.sidebar-collapsed;
+                            clicked => root.navigate(Screen.Settings);
                         }
                     }
                 }
 
-                // Bottom: User profile & actions
-                Rectangle {
+                // Bottom: Sign out
+                if root.authenticated : Rectangle {
                     width: 100%;
-                    padding: 16px;
-                    border-top-width: 1px;
-                    border-color: ThemeColors.surface-border;
+                    height: 64px;
+                    padding: 0px 16px;
 
-                    if root.authenticated && !root.sidebar-collapsed : VerticalBox {
-                        spacing: 12px;
+                    TouchArea {
                         width: 100%;
+                        height: 100%;
+                        clicked => root.logout();
 
-                        // User info
-                        HorizontalBox {
-                            spacing: 12px;
-                            alignment: center;
-
-                            ProfileAvatar {
-                                image-url: root.user-avatar
-                                name: root.user-name
-                                size: 44
-                                online: true
-                            }
-
-                            VerticalBox {
-                                spacing: 2px;
-                                width: 100%;
-
-                                Text {
-                                    text: root.user-name;
-                                    color: ThemeColors.text-primary;
-                                    font-size: 14px;
-                                    font-weight: 500;
-                                    wrap: word-wrap;
-                                }
-
-                                Text {
-                                    text: root.user-email;
-                                    color: ThemeColors.text-muted;
-                                    font-size: 12px;
-                                    wrap: word-wrap;
-                                }
-                            }
-                        }
-
-                        // Settings & Logout
-                        TouchArea {
+                        Rectangle {
                             width: 100%;
                             height: 44px;
-                            clicked => root.navigate(Screen.Settings);
+                            background: has-hover ? ThemeColors.surface-hover : transparent;
+                            border-radius: 10px;
 
-                            Rectangle {
-                                width: 100%;
-                                height: 100%;
-                                background: has-hover ? ThemeColors.surface-hover : transparent;
-                                border-radius: 10px;
-
-                                HorizontalBox {
-                                    padding: 0px 16px;
-                                    spacing: 12px;
-                                    alignment: center;
-
-                                    Image {
-                                        source: "assets/icons/settings.svg";
-                                        width: 22px;
-                                        height: 22px;
-                                        color: ThemeColors.text-secondary;
-                                    }
-
-                                    Text {
-                                        text: "Configuración";
-                                        color: ThemeColors.text-primary;
-                                        font-size: 14px;
-                                    }
-                                }
-                            }
-                        }
-
-                        TouchArea {
-                            width: 100%;
-                            height: 44px;
-                            clicked => root.logout();
-
-                            Rectangle {
-                                width: 100%;
-                                height: 100%;
-                                background: has-hover ? ThemeColors.error-light : transparent;
-                                border-radius: 10px;
-
-                                HorizontalBox {
-                                    padding: 0px 16px;
-                                    spacing: 12px;
-                                    alignment: center;
-
-                                    Image {
-                                        source: "assets/icons/logout.svg";
-                                        width: 22px;
-                                        height: 22px;
-                                        color: ThemeColors.error;
-                                    }
-
-                                    Text {
-                                        text: "Cerrar sesión";
-                                        color: ThemeColors.error;
-                                        font-size: 14px;
-                                    }
-                                }
-                            }
-                        }
-                    } else if root.authenticated && root.sidebar-collapsed : HorizontalBox {
-                        alignment: center;
-                        spacing: 8px;
-
-                        TouchArea {
-                            width: 44px;
-                            height: 44px;
-                            clicked => root.toggle-sidebar();
-
-                            Rectangle {
-                                width: 100%;
-                                height: 100%;
-                                background: has-hover ? ThemeColors.surface-hover : transparent;
-                                border-radius: 10px;
+                            HorizontalBox {
+                                padding: 0px 16px;
+                                spacing: 12px;
+                                alignment: center;
 
                                 Image {
-                                    source: "assets/icons/chevron-right.svg";
+                                    source: "assets/icons/log-out.svg";
                                     width: 24px;
                                     height: 24px;
                                     color: ThemeColors.text-secondary;
-                                    alignment: center;
+                                }
+
+                                if !root.sidebar-collapsed : Text {
+                                    text: "Cerrar sesión";
+                                    color: ThemeColors.text-secondary;
+                                    font-size: 15px;
                                 }
                             }
-                        }
-                    } else if !root.authenticated && !root.sidebar-collapsed : VerticalBox {
-                        spacing: 12px;
-                        width: 100%;
-                        alignment: center;
-
-                        Text {
-                            text: "Inicia sesión para acceder a todas las funciones";
-                            color: ThemeColors.text-muted;
-                            font-size: 13px;
-                            horizontal-alignment: center;
-                            wrap: word-wrap;
-                        }
-
-                        PrimaryButton {
-                            text: "Iniciar sesión";
-                            full-width: true;
-                            clicked => root.navigate(Screen.Login);
                         }
                     }
                 }
@@ -357,16 +227,87 @@ export component MainWindow {
         }
 
         // Main Content Area
-        Rectangle {
+        VerticalBox {
             width: 100%;
             height: 100%;
-            background: ThemeColors.background;
 
-            // Toast Container
-            ToastContainer {
-                visible: root.show-toast
-                message: root.toast-message
-                type: root.toast-type
+            // Top Bar
+            Rectangle {
+                width: 100%;
+                height: 64px;
+                background: ThemeColors.background-elevated;
+                border-bottom-width: 1px;
+                border-color: ThemeColors.surface-border;
+
+                HorizontalBox {
+                    width: 100%;
+                    padding: 0px 24px;
+                    spacing: 16px;
+                    alignment: center;
+
+                    // Sidebar toggle
+                    if !root.sidebar-collapsed : TouchArea {
+                        width: 44px;
+                        height: 44px;
+                        clicked => root.toggle-sidebar();
+
+                        Rectangle {
+                            width: 100%;
+                            height: 100%;
+                            background: has-hover ? ThemeColors.surface-hover : transparent;
+                            border-radius: 10px;
+
+                            Image {
+                                source: "assets/icons/menu.svg";
+                                width: 24px;
+                                height: 24px;
+                                color: ThemeColors.text-secondary;
+                                alignment: center;
+                            }
+                        }
+                    }
+
+                    // Search
+                    SearchBar {
+                        placeholder: "Buscar películas, series, actores...";
+                        width: root.sidebar-open ? 480px : 100%;
+                        max-width: 100%;
+                        text: "";
+                        submitted(query) => { /* handle search */ };
+                        changed(query) => { /* handle live search */ };
+                        escape => { /* clear search */ };
+                    }
+
+                    // Collapse sidebar button
+                    if root.sidebar-open && !root.sidebar-collapsed : TouchArea {
+                        width: 44px;
+                        height: 44px;
+                        clicked => root.sidebar-collapsed = true;
+
+                        Rectangle {
+                            width: 100%;
+                            height: 100%;
+                            background: has-hover ? ThemeColors.surface-hover : transparent;
+                            border-radius: 10px;
+
+                            Image {
+                                source: "assets/icons/chevron-left.svg";
+                                width: 24px;
+                                height: 24px;
+                                color: ThemeColors.text-secondary;
+                                alignment: center;
+                            }
+                        }
+                    }
+
+                    // Profile avatar
+                    ProfileAvatar {
+                        image-url: root.user-avatar;
+                        name: root.user-name;
+                        size: 40;
+                        online: true;
+                    }
+                }
             }
 
             // Global Error Banner
@@ -398,9 +339,9 @@ export component MainWindow {
                     }
 
                     GhostButton {
-                        text: "Descartar"
+                        text: "Descartar";
                         padding: 4px 12px;
-                        clicked => { /* clear global error */ }
+                        clicked => { /* clear global error */ };
                     }
                 }
             }
@@ -445,45 +386,57 @@ export component MainWindow {
                             }
                         }
 
-                        // Search
-                        SearchBar {
-                            placeholder: "Buscar películas, series, actores..."
-                            width: root.sidebar-open ? 480px : 100%;
-                            max-width: 100%;
-                            text: ""
-                            submitted(query) => { /* handle search */ }
-                            changed(query) => { /* handle live search */ }
-                            escape => { /* clear search */ }
-                        }
-
-                        // Collapse sidebar button
-                        if root.sidebar-open && !root.sidebar-collapsed : TouchArea {
-                            width: 44px;
-                            height: 44px;
-                            clicked => root.sidebar-collapsed = true;
-
-                            Rectangle {
-                                width: 100%;
-                                height: 100%;
-                                background: has-hover ? ThemeColors.surface-hover : transparent;
-                                border-radius: 10px;
-
-                                Image {
-                                    source: "assets/icons/chevron-left.svg";
-                                    width: 24px;
-                                    height: 24px;
-                                    color: ThemeColors.text-secondary;
-                                    alignment: center;
-                                }
-                            }
-                        }
-
-                        // Profile avatar
-                        ProfileAvatar {
-                            image-url: root.user-avatar
-                            name: root.user-name
-                            size: 40
-                            online: true
+                        // Page title based on current screen
+                        if root.current-screen == Screen.Home : Text {
+                            text: "Inicio";
+                            color: ThemeColors.text-primary;
+                            font-size: 24px;
+                            font-weight: 700;
+                        } else if root.current-screen == Screen.Browse : Text {
+                            text: "Explorar";
+                            color: ThemeColors.text-primary;
+                            font-size: 24px;
+                            font-weight: 700;
+                        } else if root.current-screen == Screen.Categories : Text {
+                            text: "Categorías";
+                            color: ThemeColors.text-primary;
+                            font-size: 24px;
+                            font-weight: 700;
+                        } else if root.current-screen == Screen.Detail : Text {
+                            text: "Detalle";
+                            color: ThemeColors.text-primary;
+                            font-size: 24px;
+                            font-weight: 700;
+                        } else if root.current-screen == Screen.Player : Text {
+                            text: "Reproductor";
+                            color: ThemeColors.text-primary;
+                            font-size: 24px;
+                            font-weight: 700;
+                        } else if root.current-screen == Screen.ContinueWatching : Text {
+                            text: "Continuar viendo";
+                            color: ThemeColors.text-primary;
+                            font-size: 24px;
+                            font-weight: 700;
+                        } else if root.current-screen == Screen.MyList : Text {
+                            text: "Mi lista";
+                            color: ThemeColors.text-primary;
+                            font-size: 24px;
+                            font-weight: 700;
+                        } else if root.current-screen == Screen.History : Text {
+                            text: "Historial";
+                            color: ThemeColors.text-primary;
+                            font-size: 24px;
+                            font-weight: 700;
+                        } else if root.current-screen == Screen.Profile : Text {
+                            text: "Perfil";
+                            color: ThemeColors.text-primary;
+                            font-size: 24px;
+                            font-weight: 700;
+                        } else if root.current-screen == Screen.Settings : Text {
+                            text: "Configuración";
+                            color: ThemeColors.text-primary;
+                            font-size: 24px;
+                            font-weight: 700;
                         }
                     }
                 }

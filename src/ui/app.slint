@@ -13,28 +13,28 @@ import {
     ContinueWatchingScreen, MyListScreen, HistoryScreen, ProfileScreen, SettingsScreen
 } from "screens.slint";
 
+// Screen enum for Slint - must be at top level in Slint 1.19
+enum Screen { 
+    Login,
+    Register,
+    PasswordReset,
+    Home,
+    Browse,
+    Categories,
+    Detail,
+    Player,
+    ContinueWatching,
+    MyList,
+    History,
+    Profile,
+    Settings
+}
+
 // ============================================================================
 // Main App Window with Navigation
 // ============================================================================
 
 export component MainWindow {
-    // Screen enum for Slint
-    enum Screen { 
-        Login,
-        Register,
-        PasswordReset,
-        Home,
-        Browse,
-        Categories,
-        Detail,
-        Player,
-        ContinueWatching,
-        MyList,
-        History,
-        Profile,
-        Settings
-    }
-
     in property <Screen> current-screen: Screen.Login;
     in property <bool> sidebar-open: true;
     in property <bool> sidebar-collapsed: false;

@@ -18,6 +18,13 @@ import {
 // ============================================================================
 
 export component MainWindow {
+    // Screen enum for Slint
+    enum Screen { 
+        Login, Register, PasswordReset
+        Home, Browse, Categories, Detail, Player
+        ContinueWatching, MyList, History, Profile, Settings
+    }
+
     in property <Screen> current-screen: Screen.Login;
     in property <bool> sidebar-open: true;
     in property <bool> sidebar-collapsed: false;
@@ -39,13 +46,6 @@ export component MainWindow {
     width: 1280px;
     height: 720px;
     background: ThemeColors.background;
-
-    // Screen enum for Slint
-    enum Screen { 
-        Login, Register, PasswordReset, 
-        Home, Browse, Categories, Detail, Player, 
-        ContinueWatching, MyList, History, Profile, Settings 
-    }
 
     HorizontalBox {
         width: 100%;

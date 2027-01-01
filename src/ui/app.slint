@@ -18,27 +18,27 @@ import {
 // ============================================================================
 
 export component MainWindow {
-    in property <Screen> current-screen: Screen.Login
-    in property <bool> sidebar-open: true
-    in property <bool> sidebar-collapsed: false
-    in property <string> user-name: ""
-    in property <string> user-email: ""
-    in property <string> user-avatar: ""
-    in property <bool> authenticated: false
-    in property <bool> loading: false
-    in property <string> global-error: ""
-    in property <bool> show-toast: false
-    in property <string> toast-message: ""
-    in property <string> toast-type: "info"
+    in property <Screen> current-screen: Screen.Login;
+    in property <bool> sidebar-open: true;
+    in property <bool> sidebar-collapsed: false;
+    in property <string> user-name: "";
+    in property <string> user-email: "";
+    in property <string> user-avatar: "";
+    in property <bool> authenticated: false;
+    in property <bool> loading: false;
+    in property <string> global-error: "";
+    in property <bool> show-toast: false;
+    in property <string> toast-message: "";
+    in property <string> toast-type: "info";
     
-    in callback navigate(Screen)
-    in callback toggle-sidebar()
-    in callback logout()
-    in callback dismiss-toast()
+    in callback navigate(Screen);
+    in callback toggle-sidebar();
+    in callback logout();
+    in callback dismiss-toast();
 
-    width: 1280px
-    height: 720px
-    background: ThemeColors.background
+    width: 1280px;
+    height: 720px;
+    background: ThemeColors.background;
 
     // Screen enum for Slint
     enum Screen { 
@@ -570,15 +570,15 @@ export component MainWindow {
 // ============================================================================
 
 export component NavItem {
-    in property <string> id: ""
-    in property <string> label: ""
-    in property <string> icon: ""
-    in property <bool> active: false
-    in property <bool> collapsed: false
-    in callback clicked()
+    in property <string> id: "";
+    in property <string> label: "";
+    in property <string> icon: "";
+    in property <bool> active: false;
+    in property <bool> collapsed: false;
+    in callback clicked();
 
-    width: 100%
-    height: 48px
+    width: 100%;
+    height: 48px;
 
     TouchArea {
         width: 100%;

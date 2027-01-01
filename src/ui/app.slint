@@ -490,122 +490,122 @@ export component MainWindow {
 
                 // Content Area
                 if root.current-screen == Screen.Login : LoginScreen {
-                    loading: root.loading
-                    error-message: root.global-error
-                    login-email(email, password, remember) => { /* handled by controller */ }
-                    login-google => { /* handled by controller */ }
-                    go-to-register => root.navigate(Screen.Register)
-                    go-to-forgot-password => root.navigate(Screen.PasswordReset)
+                    loading: root.loading;
+                    error-message: root.global-error;
+                    login-email(email, password, remember) => { /* handled by controller */ };
+                    login-google => { /* handled by controller */ };
+                    go-to-register => root.navigate(Screen.Register);
+                    go-to-forgot-password => root.navigate(Screen.PasswordReset);
                 } else if root.current-screen == Screen.Register : RegisterScreen {
-                    loading: root.loading
-                    error-message: root.global-error
-                    register(email, password, displayName, terms) => { /* handled by controller */ }
-                    go-to-login => root.navigate(Screen.Login)
+                    loading: root.loading;
+                    error-message: root.global-error;
+                    register(email, password, displayName, terms) => { /* handled by controller */ };
+                    go-to-login => root.navigate(Screen.Login);
                 } else if root.current-screen == Screen.PasswordReset : PasswordResetScreen {
-                    loading: root.loading
-                    error-message: root.global-error
-                    reset-password(email) => { /* handled by controller */ }
-                    go-to-login => root.navigate(Screen.Login)
+                    loading: root.loading;
+                    error-message: root.global-error;
+                    reset-password(email) => { /* handled by controller */ };
+                    go-to-login => root.navigate(Screen.Login);
                 } else if root.current-screen == Screen.Home : HomeScreen {
-                    loading: root.loading
-                    error-message: root.global-error
-                    has-categories: true // would come from state
-                    retry => { /* reload */ }
-                    open-category(id) => root.navigate(Screen.Browse) // with category filter
-                    open-detail(id) => root.navigate(Screen.Detail)
-                    toggle-my-list(id) => { /* handled by controller */ }
-                    play(id) => root.navigate(Screen.Player)
+                    loading: root.loading;
+                    error-message: root.global-error;
+                    has-categories: true; // would come from state
+                    retry => { /* reload */ };
+                    open-category(id) => root.navigate(Screen.Browse); // with category filter
+                    open-detail(id) => root.navigate(Screen.Detail);
+                    toggle-my-list(id) => { /* handled by controller */ };
+                    play(id) => root.navigate(Screen.Player);
                 } else if root.current-screen == Screen.Browse : BrowseScreen {
-                    loading: root.loading
-                    error-message: root.global-error
-                    search(query) => { /* handled by controller */ }
-                    select-category(id) => { /* handled by controller */ }
-                    clear-filters => { /* handled by controller */ }
-                    open-detail(id) => root.navigate(Screen.Detail)
+                    loading: root.loading;
+                    error-message: root.global-error;
+                    search(query) => { /* handled by controller */ };
+                    select-category(id) => { /* handled by controller */ };
+                    clear-filters => { /* handled by controller */ };
+                    open-detail(id) => root.navigate(Screen.Detail);
                 } else if root.current-screen == Screen.Categories : CategoryScreen {
-                    loading: root.loading
-                    error-message: root.global-error
-                    retry => { /* reload */ }
-                    open-detail(id) => root.navigate(Screen.Detail)
+                    loading: root.loading;
+                    error-message: root.global-error;
+                    retry => { /* reload */ };
+                    open-detail(id) => root.navigate(Screen.Detail);
                 } else if root.current-screen == Screen.Detail : DetailScreen {
-                    loading: root.loading
-                    error-message: root.global-error
-                    media-id: "" // would be set from navigation
-                    in-my-list: false
-                    play => root.navigate(Screen.Player)
-                    toggle-my-list => { /* handled by controller */ }
-                    go-back => root.navigate(Screen.Home)
-                    open-player => root.navigate(Screen.Player)
+                    loading: root.loading;
+                    error-message: root.global-error;
+                    media-id: ""; // would be set from navigation
+                    in-my-list: false;
+                    play => root.navigate(Screen.Player);
+                    toggle-my-list => { /* handled by controller */ };
+                    go-back => root.navigate(Screen.Home);
+                    open-player => root.navigate(Screen.Player);
                 } else if root.current-screen == Screen.Player : PlayerScreen {
-                    loading: root.loading
-                    error-message: root.global-error
-                    media-id: ""
-                    media-title: ""
-                    playing: false
-                    position: 0.0
-                    current-time-ms: 0
-                    duration-ms: 0
-                    volume: 0.8
-                    muted: false
-                    playback-speed: 1.0
-                    fullscreen: false
-                    subtitle-track: -1
-                    audio-track: -1
-                    available-subtitles: 0
-                    available-audio-tracks: 0
-                    play-pause => { /* handled by controller */ }
-                    seek(pos) => { /* handled by controller */ }
-                    set-volume(vol) => { /* handled by controller */ }
-                    toggle-mute => { /* handled by controller */ }
-                    set-speed(speed) => { /* handled by controller */ }
-                    set-subtitle-track(idx) => { /* handled by controller */ }
-                    set-audio-track(idx) => { /* handled by controller */ }
-                    toggle-fullscreen => { /* handled by controller */ }
-                    go-back => root.navigate(Screen.Detail)
-                    go-fullscreen => { /* handled by controller */ }
-                    exit-fullscreen => { /* handled by controller */ }
+                    loading: root.loading;
+                    error-message: root.global-error;
+                    media-id: "";
+                    media-title: "";
+                    playing: false;
+                    position: 0.0;
+                    current-time-ms: 0;
+                    duration-ms: 0;
+                    volume: 0.8;
+                    muted: false;
+                    playback-speed: 1.0;
+                    fullscreen: false;
+                    subtitle-track: -1;
+                    audio-track: -1;
+                    available-subtitles: 0;
+                    available-audio-tracks: 0;
+                    play-pause => { /* handled by controller */ };
+                    seek(pos) => { /* handled by controller */ };
+                    set-volume(vol) => { /* handled by controller */ };
+                    toggle-mute => { /* handled by controller */ };
+                    set-speed(speed) => { /* handled by controller */ };
+                    set-subtitle-track(idx) => { /* handled by controller */ };
+                    set-audio-track(idx) => { /* handled by controller */ };
+                    toggle-fullscreen => { /* handled by controller */ };
+                    go-back => root.navigate(Screen.Detail);
+                    go-fullscreen => { /* handled by controller */ };
+                    exit-fullscreen => { /* handled by controller */ };
                 } else if root.current-screen == Screen.ContinueWatching : ContinueWatchingScreen {
-                    loading: root.loading
-                    error-message: root.global-error
-                    retry => { /* reload */ }
-                    play(id) => root.navigate(Screen.Player)
-                    remove(id) => { /* handled by controller */ }
+                    loading: root.loading;
+                    error-message: root.global-error;
+                    retry => { /* reload */ };
+                    play(id) => root.navigate(Screen.Player);
+                    remove(id) => { /* handled by controller */ };
                 } else if root.current-screen == Screen.MyList : MyListScreen {
-                    loading: root.loading
-                    error-message: root.global-error
-                    retry => { /* reload */ }
-                    remove(id) => { /* handled by controller */ }
-                    open-detail(id) => root.navigate(Screen.Detail)
+                    loading: root.loading;
+                    error-message: root.global-error;
+                    retry => { /* reload */ };
+                    remove(id) => { /* handled by controller */ };
+                    open-detail(id) => root.navigate(Screen.Detail);
                 } else if root.current-screen == Screen.History : HistoryScreen {
-                    loading: root.loading
-                    error-message: root.global-error
-                    retry => { /* reload */ }
-                    clear => { /* handled by controller */ }
-                    remove(id) => { /* handled by controller */ }
-                    play(id) => root.navigate(Screen.Player)
+                    loading: root.loading;
+                    error-message: root.global-error;
+                    retry => { /* reload */ };
+                    clear => { /* handled by controller */ };
+                    remove(id) => { /* handled by controller */ };
+                    play(id) => root.navigate(Screen.Player);
                 } else if root.current-screen == Screen.Profile : ProfileScreen {
-                    loading: root.loading
-                    error-message: root.global-error
-                    success-message: ""
-                    display-name: root.user-name
-                    email: root.user-email
-                    photo-url: root.user-avatar
-                    update-profile(name, photo) => { /* handled by controller */ }
-                    change-password => { /* handled by controller */ }
-                    sign-out => root.logout()
+                    loading: root.loading;
+                    error-message: root.global-error;
+                    success-message: "";
+                    display-name: root.user-name;
+                    email: root.user-email;
+                    photo-url: root.user-avatar;
+                    update-profile(name, photo) => { /* handled by controller */ };
+                    change-password => { /* handled by controller */ };
+                    sign-out => root.logout();
                 } else if root.current-screen == Screen.Settings : SettingsScreen {
-                    loading: root.loading
-                    success-message: ""
-                    theme: "dark"
-                    animations: true
-                    autoplay: false
-                    default-volume: 0.8
-                    subtitle-size: 18
-                    subtitle-color: "#FFFFFF"
-                    subtitle-outline: true
-                    update-settings => { /* handled by controller */ }
-                    clear-cache => { /* handled by controller */ }
-                    export-data => { /* handled by controller */ }
+                    loading: root.loading;
+                    success-message: "";
+                    theme: "dark";
+                    animations: true;
+                    autoplay: false;
+                    default-volume: 0.8;
+                    subtitle-size: 18;
+                    subtitle-color: "#FFFFFF";
+                    subtitle-outline: true;
+                    update-settings => { /* handled by controller */ };
+                    clear-cache => { /* handled by controller */ };
+                    export-data => { /* handled by controller */ };
                 }
             }
         }

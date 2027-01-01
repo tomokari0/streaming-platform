@@ -48,10 +48,10 @@ export component MainWindow {
     in property <string> toast-message: "";
     in property <string> toast-type: "info";
     
-    in callback navigate(Screen) -> void;
-    in callback toggle-sidebar() -> void;
-    in callback logout() -> void;
-    in callback dismiss-toast() -> void;
+    in callback navigate(Screen);
+    in callback toggle-sidebar();
+    in callback logout();
+    in callback dismiss-toast();
 
     width: 1280px;
     height: 720px;

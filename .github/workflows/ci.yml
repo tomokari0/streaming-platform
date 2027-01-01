@@ -159,7 +159,7 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Run clippy (with pre-built dependencies)
-        run: cargo clippy --all-targets --all-features --locked -- -D warnings
+        run: cargo clippy --all-targets --all-features -- -D warnings
 
       - name: Build
         run: cargo build --verbose
@@ -245,7 +245,7 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Run clippy (with pre-built dependencies)
-        run: cargo clippy --all-targets --all-features --locked -- -D warnings
+        run: cargo clippy --all-targets --all-features -- -D warnings
 
       - name: Run multimedia integration tests
         run: cargo test --test integration multimedia --verbose

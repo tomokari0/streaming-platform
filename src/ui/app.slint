@@ -1,0 +1,665 @@
+import { ThemeColors } from "themes/colors.slint";
+import { 
+    PrimaryButton, SecondaryButton, GhostButton, DangerButton, IconButton,
+    StyledTextInput, PasswordInput, StyledCheckBox,
+    SearchBar, ProfileAvatar, ContentCard, ContentSection, CategoryCard,
+    SkeletonLoader, PageLoader, ErrorState, EmptyState, Modal, ToastContainer,
+    SectionHeader, Divider, Badge
+} from "components.slint";
+
+import { 
+    LoginScreen, RegisterScreen, PasswordResetScreen,
+    HomeScreen, BrowseScreen, CategoryScreen, DetailScreen, PlayerScreen,
+    ContinueWatchingScreen, MyListScreen, HistoryScreen, ProfileScreen, SettingsScreen
+} from "screens.slint";
+
+// ============================================================================
+// Main App Window with Navigation
+// ============================================================================
+
+export component MainWindow {
+    in property <Screen> current-screen: Screen.Login;
+    in property <bool> sidebar-open: true;
+    in property <bool> sidebar-collapsed: false;
+    in property <string> user-name: "";
+    in property <string> user-email: "";
+    in property <string> user-avatar: "";
+    in property <bool> authenticated: false;
+    in property <bool> loading: false;
+    in property <string> global-error: "";
+    in property <bool> show-toast: false;
+    in property <string> toast-message: "";
+    in property <string> toast-type: "info";
+    
+    in callback navigate(Screen);
+    in callback toggle-sidebar();
+    in callback logout();
+    in callback dismiss-toast();
+
+    width: 1280px;
+    height: 720px;
+    background: ThemeColors.background;
+
+    // Screen enum for Slint
+    enum Screen { 
+        Login, Register, PasswordReset, 
+        Home, Browse, Categories, Detail, Player, 
+        ContinueWatching, MyList, History, Profile, Settings 
+    }
+
+    HorizontalBox {
+        width: 100%;
+        height: 100%;
+
+        // Sidebar
+        Rectangle {
+            width: root.sidebar-collapsed ? 72px : (root.sidebar-open ? 280px : 0px);
+            height: 100%;
+            background: ThemeColors.background-elevated;
+            border-width: 1px;
+            border-color: ThemeColors.surface-border;
+            border-right-width: 1px;
+            animate width { duration: 250ms; easing: ease-out; }
+            clip: true;
+
+            VerticalBox {
+                width: 100%;
+                height: 100%;
+                spacing: 0px;
+
+                // Logo Section
+                Rectangle {
+                    width: 100%;
+                    height: 72px;
+                    background: ThemeColors.background;
+                    border-bottom-width: 1px;
+                    border-color: ThemeColors.surface-border;
+
+                    HorizontalBox {
+                        padding: 0px 16px;
+                        spacing: 12px;
+                        alignment: center;
+                        width: 100%;
+
+                        Image {
+                            source: "assets/icons/logo.svg";
+                            width: 36px;
+                            height: 36px;
+                            color: ThemeColors.accent;
+                        }
+
+                        if !root.sidebar-collapsed : Text {
+                            text: "Streaming Platform";
+                            color: ThemeColors.text-primary;
+                            font-size: 18px;
+                            font-weight: 700;
+                        }
+                    }
+                }
+
+                // Navigation
+                if root.authenticated : ScrollView {
+                    width: 100%;
+                    height: 100%;
+                    scrollbar-width: 6px;
+                    scrollbar-color: ThemeColors.scrollbar-thumb;
+                    scrollbar-track-color: ThemeColors.scrollbar-track;
+
+                    VerticalBox {
+                        padding: 16px 8px;
+                        spacing: 4px;
+                        width: 100%;
+
+                        // Main Navigation Items
+                        NavItem {
+                            id: "home"
+                            label: "Inicio"
+                            icon: "assets/icons/home.svg"
+                            active: root.current-screen == Screen.Home
+                            collapsed: root.sidebar-collapsed
+                            clicked => root.navigate(Screen.Home)
+                        }
+
+                        NavItem {
+                            id: "browse"
+                            label: "Explorar"
+                            icon: "assets/icons/compass.svg"
+                            active: root.current-screen == Screen.Browse
+                            collapsed: root.sidebar-collapsed
+                            clicked => root.navigate(Screen.Browse)
+                        }
+
+                        NavItem {
+                            id: "categories"
+                            label: "Categorías"
+                            icon: "assets/icons/grid.svg"
+                            active: root.current-screen == Screen.Categories
+                            collapsed: root.sidebar-collapsed
+                            clicked => root.navigate(Screen.Categories)
+                        }
+
+                        Rectangle {
+                            width: 100%;
+                            height: 1px;
+                            background: ThemeColors.surface-border;
+                            margin: 8px 0px;
+                            visible: !root.sidebar-collapsed
+                        }
+
+                        NavItem {
+                            id: "continue-watching"
+                            label: "Continuar viendo"
+                            icon: "assets/icons/play-circle.svg"
+                            active: root.current-screen == Screen.ContinueWatching
+                            collapsed: root.sidebar-collapsed
+                            clicked => root.navigate(Screen.ContinueWatching)
+                        }
+
+                        NavItem {
+                            id: "my-list"
+                            label: "Mi lista"
+                            icon: "assets/icons/bookmark.svg"
+                            active: root.current-screen == Screen.MyList
+                            collapsed: root.sidebar-collapsed
+                            clicked => root.navigate(Screen.MyList)
+                        }
+
+                        NavItem {
+                            id: "history"
+                            label: "Historial"
+                            icon: "assets/icons/history.svg"
+                            active: root.current-screen == Screen.History
+                            collapsed: root.sidebar-collapsed
+                            clicked => root.navigate(Screen.History)
+                        }
+
+                        Rectangle {
+                            width: 100%;
+                            height: 1px;
+                            background: ThemeColors.surface-border;
+                            margin: 16px 0px;
+                            visible: !root.sidebar-collapsed
+                        }
+
+                        NavItem {
+                            id: "profile"
+                            label: "Perfil"
+                            icon: "assets/icons/user.svg"
+                            active: root.current-screen == Screen.Profile
+                            collapsed: root.sidebar-collapsed
+                            clicked => root.navigate(Screen.Profile)
+                        }
+
+                        NavItem {
+                            id: "settings"
+                            label: "Configuración"
+                            icon: "assets/icons/settings.svg"
+                            active: root.current-screen == Screen.Settings
+                            collapsed: root.sidebar-collapsed
+                            clicked => root.navigate(Screen.Settings)
+                        }
+                    }
+                }
+
+                // Bottom: User profile & actions
+                Rectangle {
+                    width: 100%;
+                    padding: 16px;
+                    border-top-width: 1px;
+                    border-color: ThemeColors.surface-border;
+
+                    if root.authenticated && !root.sidebar-collapsed : VerticalBox {
+                        spacing: 12px;
+                        width: 100%;
+
+                        // User info
+                        HorizontalBox {
+                            spacing: 12px;
+                            alignment: center;
+
+                            ProfileAvatar {
+                                image-url: root.user-avatar
+                                name: root.user-name
+                                size: 44
+                                online: true
+                            }
+
+                            VerticalBox {
+                                spacing: 2px;
+                                width: 100%;
+
+                                Text {
+                                    text: root.user-name;
+                                    color: ThemeColors.text-primary;
+                                    font-size: 14px;
+                                    font-weight: 500;
+                                    wrap: word-wrap;
+                                }
+
+                                Text {
+                                    text: root.user-email;
+                                    color: ThemeColors.text-muted;
+                                    font-size: 12px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+
+                        // Settings & Logout
+                        TouchArea {
+                            width: 100%;
+                            height: 44px;
+                            clicked => root.navigate(Screen.Settings);
+
+                            Rectangle {
+                                width: 100%;
+                                height: 100%;
+                                background: has-hover ? ThemeColors.surface-hover : transparent;
+                                border-radius: 10px;
+
+                                HorizontalBox {
+                                    padding: 0px 16px;
+                                    spacing: 12px;
+                                    alignment: center;
+
+                                    Image {
+                                        source: "assets/icons/settings.svg";
+                                        width: 22px;
+                                        height: 22px;
+                                        color: ThemeColors.text-secondary;
+                                    }
+
+                                    Text {
+                                        text: "Configuración";
+                                        color: ThemeColors.text-primary;
+                                        font-size: 14px;
+                                    }
+                                }
+                            }
+                        }
+
+                        TouchArea {
+                            width: 100%;
+                            height: 44px;
+                            clicked => root.logout();
+
+                            Rectangle {
+                                width: 100%;
+                                height: 100%;
+                                background: has-hover ? ThemeColors.error-light : transparent;
+                                border-radius: 10px;
+
+                                HorizontalBox {
+                                    padding: 0px 16px;
+                                    spacing: 12px;
+                                    alignment: center;
+
+                                    Image {
+                                        source: "assets/icons/logout.svg";
+                                        width: 22px;
+                                        height: 22px;
+                                        color: ThemeColors.error;
+                                    }
+
+                                    Text {
+                                        text: "Cerrar sesión";
+                                        color: ThemeColors.error;
+                                        font-size: 14px;
+                                    }
+                                }
+                            }
+                        }
+                    } else if root.authenticated && root.sidebar-collapsed : HorizontalBox {
+                        alignment: center;
+                        spacing: 8px;
+
+                        TouchArea {
+                            width: 44px;
+                            height: 44px;
+                            clicked => root.toggle-sidebar();
+
+                            Rectangle {
+                                width: 100%;
+                                height: 100%;
+                                background: has-hover ? ThemeColors.surface-hover : transparent;
+                                border-radius: 10px;
+
+                                Image {
+                                    source: "assets/icons/chevron-right.svg";
+                                    width: 24px;
+                                    height: 24px;
+                                    color: ThemeColors.text-secondary;
+                                    alignment: center;
+                                }
+                            }
+                        }
+                    } else if !root.authenticated && !root.sidebar-collapsed : VerticalBox {
+                        spacing: 12px;
+                        width: 100%;
+                        alignment: center;
+
+                        Text {
+                            text: "Inicia sesión para acceder a todas las funciones";
+                            color: ThemeColors.text-muted;
+                            font-size: 13px;
+                            horizontal-alignment: center;
+                            wrap: word-wrap;
+                        }
+
+                        PrimaryButton {
+                            text: "Iniciar sesión";
+                            full-width: true;
+                            clicked => root.navigate(Screen.Login);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Main Content Area
+        Rectangle {
+            width: 100%;
+            height: 100%;
+            background: ThemeColors.background;
+
+            // Toast Container
+            ToastContainer {
+                visible: root.show-toast
+                message: root.toast-message
+                type: root.toast-type
+            }
+
+            // Global Error Banner
+            if root.global-error != "" : Rectangle {
+                width: 100%;
+                height: 48px;
+                background: ThemeColors.error-light;
+                border-bottom-width: 1px;
+                border-color: ThemeColors.error;
+
+                HorizontalBox {
+                    padding: 0px 24px;
+                    spacing: 12px;
+                    alignment: center;
+                    width: 100%;
+
+                    Image {
+                        source: "assets/icons/alert-circle.svg";
+                        width: 20px;
+                        height: 20px;
+                        color: ThemeColors.error;
+                    }
+
+                    Text {
+                        text: root.global-error;
+                        color: ThemeColors.error;
+                        font-size: 14px;
+                        wrap: word-wrap;
+                    }
+
+                    GhostButton {
+                        text: "Descartar"
+                        padding: 4px 12px;
+                        clicked => { /* clear global error */ }
+                    }
+                }
+            }
+
+            // Screen Content
+            VerticalBox {
+                width: 100%;
+                height: 100%;
+
+                // Header for content pages
+                if root.authenticated && root.current-screen != Screen.Login && root.current-screen != Screen.Register && root.current-screen != Screen.PasswordReset : Rectangle {
+                    width: 100%;
+                    height: 64px;
+                    background: ThemeColors.background-elevated;
+                    border-bottom-width: 1px;
+                    border-color: ThemeColors.surface-border;
+
+                    HorizontalBox {
+                        padding: 0px 24px;
+                        spacing: 16px;
+                        width: 100%;
+                        alignment: center;
+
+                        if !root.sidebar-open : TouchArea {
+                            width: 44px;
+                            height: 44px;
+                            clicked => root.toggle-sidebar();
+
+                            Rectangle {
+                                width: 100%;
+                                height: 100%;
+                                background: has-hover ? ThemeColors.surface-hover : transparent;
+                                border-radius: 10px;
+
+                                Image {
+                                    source: "assets/icons/menu.svg";
+                                    width: 24px;
+                                    height: 24px;
+                                    color: ThemeColors.text-secondary;
+                                    alignment: center;
+                                }
+                            }
+                        }
+
+                        // Search
+                        SearchBar {
+                            placeholder: "Buscar películas, series, actores..."
+                            width: root.sidebar-open ? 480px : 100%;
+                            max-width: 100%;
+                            text: ""
+                            submitted(query) => { /* handle search */ }
+                            changed(query) => { /* handle live search */ }
+                            escape => { /* clear search */ }
+                        }
+
+                        // Collapse sidebar button
+                        if root.sidebar-open && !root.sidebar-collapsed : TouchArea {
+                            width: 44px;
+                            height: 44px;
+                            clicked => root.sidebar-collapsed = true;
+
+                            Rectangle {
+                                width: 100%;
+                                height: 100%;
+                                background: has-hover ? ThemeColors.surface-hover : transparent;
+                                border-radius: 10px;
+
+                                Image {
+                                    source: "assets/icons/chevron-left.svg";
+                                    width: 24px;
+                                    height: 24px;
+                                    color: ThemeColors.text-secondary;
+                                    alignment: center;
+                                }
+                            }
+                        }
+
+                        // Profile avatar
+                        ProfileAvatar {
+                            image-url: root.user-avatar
+                            name: root.user-name
+                            size: 40
+                            online: true
+                        }
+                    }
+                }
+
+                // Content Area
+                if root.current-screen == Screen.Login : LoginScreen {
+                    loading: root.loading
+                    error-message: root.global-error
+                    login-email(email, password, remember) => { /* handled by controller */ }
+                    login-google => { /* handled by controller */ }
+                    go-to-register => root.navigate(Screen.Register)
+                    go-to-forgot-password => root.navigate(Screen.PasswordReset)
+                } else if root.current-screen == Screen.Register : RegisterScreen {
+                    loading: root.loading
+                    error-message: root.global-error
+                    register(email, password, displayName, terms) => { /* handled by controller */ }
+                    go-to-login => root.navigate(Screen.Login)
+                } else if root.current-screen == Screen.PasswordReset : PasswordResetScreen {
+                    loading: root.loading
+                    error-message: root.global-error
+                    reset-password(email) => { /* handled by controller */ }
+                    go-to-login => root.navigate(Screen.Login)
+                } else if root.current-screen == Screen.Home : HomeScreen {
+                    loading: root.loading
+                    error-message: root.global-error
+                    has-categories: true // would come from state
+                    retry => { /* reload */ }
+                    open-category(id) => root.navigate(Screen.Browse) // with category filter
+                    open-detail(id) => root.navigate(Screen.Detail)
+                    toggle-my-list(id) => { /* handled by controller */ }
+                    play(id) => root.navigate(Screen.Player)
+                } else if root.current-screen == Screen.Browse : BrowseScreen {
+                    loading: root.loading
+                    error-message: root.global-error
+                    search(query) => { /* handled by controller */ }
+                    select-category(id) => { /* handled by controller */ }
+                    clear-filters => { /* handled by controller */ }
+                    open-detail(id) => root.navigate(Screen.Detail)
+                } else if root.current-screen == Screen.Categories : CategoryScreen {
+                    loading: root.loading
+                    error-message: root.global-error
+                    retry => { /* reload */ }
+                    open-detail(id) => root.navigate(Screen.Detail)
+                } else if root.current-screen == Screen.Detail : DetailScreen {
+                    loading: root.loading
+                    error-message: root.global-error
+                    media-id: "" // would be set from navigation
+                    in-my-list: false
+                    play => root.navigate(Screen.Player)
+                    toggle-my-list => { /* handled by controller */ }
+                    go-back => root.navigate(Screen.Home)
+                    open-player => root.navigate(Screen.Player)
+                } else if root.current-screen == Screen.Player : PlayerScreen {
+                    loading: root.loading
+                    error-message: root.global-error
+                    media-id: ""
+                    media-title: ""
+                    playing: false
+                    position: 0.0
+                    current-time-ms: 0
+                    duration-ms: 0
+                    volume: 0.8
+                    muted: false
+                    playback-speed: 1.0
+                    fullscreen: false
+                    subtitle-track: -1
+                    audio-track: -1
+                    available-subtitles: 0
+                    available-audio-tracks: 0
+                    play-pause => { /* handled by controller */ }
+                    seek(pos) => { /* handled by controller */ }
+                    set-volume(vol) => { /* handled by controller */ }
+                    toggle-mute => { /* handled by controller */ }
+                    set-speed(speed) => { /* handled by controller */ }
+                    set-subtitle-track(idx) => { /* handled by controller */ }
+                    set-audio-track(idx) => { /* handled by controller */ }
+                    toggle-fullscreen => { /* handled by controller */ }
+                    go-back => root.navigate(Screen.Detail)
+                    go-fullscreen => { /* handled by controller */ }
+                    exit-fullscreen => { /* handled by controller */ }
+                } else if root.current-screen == Screen.ContinueWatching : ContinueWatchingScreen {
+                    loading: root.loading
+                    error-message: root.global-error
+                    retry => { /* reload */ }
+                    play(id) => root.navigate(Screen.Player)
+                    remove(id) => { /* handled by controller */ }
+                } else if root.current-screen == Screen.MyList : MyListScreen {
+                    loading: root.loading
+                    error-message: root.global-error
+                    retry => { /* reload */ }
+                    remove(id) => { /* handled by controller */ }
+                    open-detail(id) => root.navigate(Screen.Detail)
+                } else if root.current-screen == Screen.History : HistoryScreen {
+                    loading: root.loading
+                    error-message: root.global-error
+                    retry => { /* reload */ }
+                    clear => { /* handled by controller */ }
+                    remove(id) => { /* handled by controller */ }
+                    play(id) => root.navigate(Screen.Player)
+                } else if root.current-screen == Screen.Profile : ProfileScreen {
+                    loading: root.loading
+                    error-message: root.global-error
+                    success-message: ""
+                    display-name: root.user-name
+                    email: root.user-email
+                    photo-url: root.user-avatar
+                    update-profile(name, photo) => { /* handled by controller */ }
+                    change-password => { /* handled by controller */ }
+                    sign-out => root.logout()
+                } else if root.current-screen == Screen.Settings : SettingsScreen {
+                    loading: root.loading
+                    success-message: ""
+                    theme: "dark"
+                    animations: true
+                    autoplay: false
+                    default-volume: 0.8
+                    subtitle-size: 18
+                    subtitle-color: "#FFFFFF"
+                    subtitle-outline: true
+                    update-settings => { /* handled by controller */ }
+                    clear-cache => { /* handled by controller */ }
+                    export-data => { /* handled by controller */ }
+                }
+            }
+        }
+    }
+}
+
+// ============================================================================
+// NavItem Component
+// ============================================================================
+
+export component NavItem {
+    in property <string> id: "";
+    in property <string> label: "";
+    in property <string> icon: "";
+    in property <bool> active: false;
+    in property <bool> collapsed: false;
+    in callback clicked();
+
+    width: 100%;
+    height: 48px;
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        clicked => root.clicked();
+
+        Rectangle {
+            width: 100%;
+            height: 100%;
+            background: root.active ? ThemeColors.selection-bg : (has-hover ? ThemeColors.surface-hover : transparent);
+            border-radius: 10px;
+            border-width: root.active ? 2px : 0px;
+            border-color: ThemeColors.accent;
+            border-left-width: root.active ? 3px : 0px;
+
+            HorizontalBox {
+                padding: 0px 16px;
+                spacing: root.collapsed ? 0px : 14px;
+                alignment: center;
+
+                Image {
+                    source: root.icon;
+                    width: 24px;
+                    height: 24px;
+                    color: root.active ? ThemeColors.accent : (has-hover ? ThemeColors.accent : ThemeColors.text-secondary);
+                }
+
+                if !root.collapsed : Text {
+                    text: root.label;
+                    color: root.active ? ThemeColors.accent : (has-hover ? ThemeColors.text-primary : ThemeColors.text-primary);
+                    font-size: 15px;
+                    font-weight: root.active ? 600 : 400;
+                }
+            }
+        }
+    }
+}

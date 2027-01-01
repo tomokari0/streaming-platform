@@ -1,0 +1,49 @@
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+.env.*.local
+config/local.toml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Build artifacts
+*.exe
+*.msi
+*.deb
+*.rpm
+*.appimage
+*.dmg
+*.pkg
+
+# GStreamer
+gstreamer-1.0/
+
+# Cache
+cache/
+*.redb
+
+# Testing
+coverage/
+*.profraw
+
+# Temporary
+tmp/
+temp/

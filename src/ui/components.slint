@@ -1,0 +1,1206 @@
+import { DarkTheme } from "themes/colors.slint";
+import { Button, TextInput, CheckBox, Slider, ScrollView, VerticalBox, HorizontalBox, GridBox } from "std-widgets.slint";
+
+export global ThemeColors := DarkTheme;
+
+// ============================================================================
+// Reusable Components - Component Library
+// ============================================================================
+
+// --- Button Variants ---
+export component PrimaryButton inherits Button {
+    in property <string> text: "";
+    in property <bool> loading: false;
+    in property <bool> full-width: false;
+    in property <bool> disabled: false;
+
+    background: disabled ? ThemeColors.button-secondary-bg : (loading ? ThemeColors.primary-hover : (pressed ? ThemeColors.primary-hover : (has-hover ? ThemeColors.primary-hover : ThemeColors.primary)));
+    color: disabled ? ThemeColors.text-disabled : ThemeColors.button-primary-text;
+    border-width: 0px;
+    border-radius: 8px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    horizontal-alignment: center;
+    vertical-alignment: center;
+    min-height: 48px;
+    min-width: full-width ? 0px : 140px;
+    preferred-width: full-width ? 100% : auto;
+
+    Text {
+        text: loading ? "Cargando..." : root.text;
+        color: root.color;
+        font-size: root.font-size;
+        font-weight: root.font-weight;
+    }
+}
+
+export component SecondaryButton inherits Button {
+    in property <string> text: "";
+    in property <bool> full-width: false;
+    in property <bool> disabled: false;
+
+    background: disabled ? ThemeColors.button-secondary-bg : (pressed ? ThemeColors.button-secondary-hover : (has-hover ? ThemeColors.button-secondary-hover : ThemeColors.button-secondary-bg));
+    color: disabled ? ThemeColors.text-disabled : ThemeColors.button-secondary-text;
+    border-width: 1px;
+    border-color: disabled ? ThemeColors.surface-border : ThemeColors.surface-border;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 500;
+    min-height: 48px;
+    min-width: full-width ? 0px : 120px;
+    preferred-width: full-width ? 100% : auto;
+
+    Text {
+        text: root.text;
+        color: root.color;
+        font-size: root.font-size;
+        font-weight: root.font-weight;
+    }
+}
+
+export component GhostButton inherits Button {
+    in property <string> text: "";
+    in property <bool> full-width: false;
+    in property <bool> disabled: false;
+
+    background: disabled ? transparent : (pressed ? ThemeColors.button-ghost-hover : (has-hover ? ThemeColors.button-ghost-hover : ThemeColors.button-ghost-bg));
+    color: disabled ? ThemeColors.text-disabled : ThemeColors.button-ghost-text;
+    border-width: 0px;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: 500;
+    min-height: 44px;
+    min-width: full-width ? 0px : 100px;
+    preferred-width: full-width ? 100% : auto;
+
+    Text {
+        text: root.text;
+        color: root.color;
+        font-size: root.font-size;
+        font-weight: root.font-weight;
+    }
+}
+
+export component DangerButton inherits Button {
+    in property <string> text: "";
+    in property <bool> full-width: false;
+    in property <bool> disabled: false;
+
+    background: disabled ? ThemeColors.button-secondary-bg : (pressed ? ThemeColors.button-danger-hover : (has-hover ? ThemeColors.button-danger-hover : ThemeColors.button-danger-bg));
+    color: disabled ? ThemeColors.text-disabled : ThemeColors.button-primary-text;
+    border-width: 0px;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 500;
+    min-height: 48px;
+    min-width: full-width ? 0px : 120px;
+    preferred-width: full-width ? 100% : auto;
+
+    Text {
+        text: root.text;
+        color: root.color;
+        font-size: root.font-size;
+        font-weight: root.font-weight;
+    }
+}
+
+export component IconButton inherits Button {
+    in property <string> icon: "";
+    in property <string> tooltip: "";
+    in property <bool> disabled: false;
+    in property <color> background-color: transparent;
+    in property <color> hover-color: ThemeColors.surface-hover;
+    in property <color> icon-color: ThemeColors.text-secondary;
+
+    width: 44px;
+    height: 44px;
+    
+    background: disabled ? transparent : (pressed ? ThemeColors.surface-hover : (has-hover ? root.hover-color : root.background-color));
+    border-width: 0px;
+    border-radius: 22px;
+
+    Image {
+        source: root.icon;
+        width: 24px;
+        height: 24px;
+        color: disabled ? ThemeColors.text-disabled : (has-hover ? ThemeColors.accent : root.icon-color);
+        x: (parent.width - width) / 2;
+        y: (parent.height - height) / 2;
+    }
+}
+
+// --- Input Fields ---
+export component StyledTextInput inherits TextInput {
+    in property <string> placeholder: "";
+    in property <string> type: "text";
+    in property <bool> error: false;
+    in property <bool> disabled: false;
+    in property <string> icon: "";
+
+    background: disabled ? ThemeColors.surface : ThemeColors.input-background;
+    border-width: 1px;
+    border-color: error ? ThemeColors.error : (has-focus ? ThemeColors.input-border-focus : (disabled ? ThemeColors.surface-border : ThemeColors.input-border));
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 15px;
+    color: disabled ? ThemeColors.text-muted : ThemeColors.text-primary;
+    placeholder-color: ThemeColors.input-placeholder;
+    selection-color: ThemeColors.selection-bg;
+    caret-color: ThemeColors.accent;
+    min-height: 48px;
+    preferred-width: 100%;
+}
+
+export component PasswordInput inherits TextInput {
+    in property <string> placeholder: "Contraseña";
+    in property <bool> error: false;
+    in property <bool> disabled: false;
+    in property <bool> show-password: false;
+
+    background: ThemeColors.input-background;
+    border-width: 1px;
+    border-color: error ? ThemeColors.error : (has-focus ? ThemeColors.input-border-focus : ThemeColors.input-border);
+    border-radius: 8px;
+    padding: 14px 50px 14px 18px;
+    font-size: 15px;
+    color: ThemeColors.text-primary;
+    placeholder-color: ThemeColors.input-placeholder;
+    selection-color: ThemeColors.selection-bg;
+    caret-color: ThemeColors.accent;
+    min-height: 48px;
+    preferred-width: 100%;
+
+    TextInput {
+        x: 0;
+        y: 0;
+        width: parent.width - 48;
+        height: parent.height;
+        background: transparent;
+        border-width: 0px;
+        padding: 0px;
+        font-size: 15px;
+        color: ThemeColors.text-primary;
+        placeholder-color: ThemeColors.input-placeholder;
+        selection-color: ThemeColors.selection-bg;
+        caret-color: ThemeColors.accent;
+        echo: root.show-password ? "none" : "password";
+        text: root.text;
+        edited-text => root.text = self.text;
+    }
+
+    IconButton {
+        icon: root.show-password ? "assets/icons/eye-off.svg" : "assets/icons/eye.svg";
+        x: parent.width - 48;
+        y: (parent.height - 44) / 2;
+        width: 44px;
+        height: 44px;
+        clicked => root.show-password = !root.show-password;
+        background-color: transparent;
+        hover-color: ThemeColors.surface-hover;
+    }
+}
+
+export component StyledCheckBox inherits CheckBox {
+    in property <string> text: "";
+
+    width: auto;
+    height: 24px;
+
+    TouchArea {
+        width: 24px;
+        height: 24px;
+        clicked => root.checked = !root.checked;
+
+        Rectangle {
+            width: 24px;
+            height: 24px;
+            background: root.checked ? ThemeColors.accent : ThemeColors.input-background;
+            border-width: 2px;
+            border-color: root.checked ? ThemeColors.accent : (has-focus ? ThemeColors.accent : ThemeColors.input-border);
+            border-radius: 4px;
+        }
+
+        if root.checked : Image {
+            source: "assets/icons/check.svg";
+            width: 16px;
+            height: 16px;
+            color: ThemeColors.text-on-primary;
+            x: 4px;
+            y: 4px;
+        }
+    }
+
+    Text {
+        text: root.text;
+        color: ThemeColors.text-primary;
+        font-size: 14px;
+        x: 32px;
+        y: 2px;
+    }
+}
+
+// --- Slider ---
+export component StyledSlider inherits Slider {
+    background: ThemeColors.player-progress-bg;
+    border-radius: 2px;
+    height: 4px;
+    handle-width: 16px;
+    handle-height: 16px;
+    handle-background: ThemeColors.player-progress-fill;
+    handle-border-radius: 8px;
+    handle-border-width: 0px;
+}
+
+export component VolumeSlider inherits Slider {
+    in property <color> fill-color: ThemeColors.accent;
+    in property <int> handle-size: 14;
+
+    background: ThemeColors.player-progress-bg;
+    border-radius: 2px;
+    height: 4px;
+    handle-width: root.handle-size;
+    handle-height: root.handle-size;
+    handle-background: root.fill-color;
+    handle-border-radius: root.handle-size / 2;
+    handle-border-width: 0px;
+}
+
+// --- Avatar ---
+export component ProfileAvatar {
+    in property <string> image-url: "";
+    in property <string> name: "";
+    in property <int> size: 40;
+    in property <bool> online: false;
+    in property <bool> border: false;
+
+    width: root.size;
+    height: root.size;
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        background: root.image-url == "" ? ThemeColors.accent : transparent;
+        border-radius: root.size / 2;
+        clip: true;
+        border-width: root.border ? 2px : 0px;
+        border-color: ThemeColors.accent;
+
+        if root.image-url != "" : Image {
+            source: root.image-url;
+            width: 100%;
+            height: 100%;
+            fit: cover;
+        } else : Text {
+            text: root.name.length > 0 ? root.name[0:1].to_uppercase() : "U";
+            color: ThemeColors.text-on-primary;
+            font-size: root.size * 0.45;
+            font-weight: 600;
+            alignment: center;
+        }
+    }
+
+    if root.online : Rectangle {
+        width: root.size * 0.3;
+        height: root.size * 0.3;
+        background: ThemeColors.success;
+        border-radius: root.size * 0.15;
+        border-width: 2px;
+        border-color: ThemeColors.background-elevated;
+        x: root.size - root.size * 0.3 - 2;
+        y: root.size - root.size * 0.3 - 2;
+    }
+}
+
+// --- Search Bar ---
+export component SearchBar {
+    in property <string> placeholder: "Buscar películas, series...";
+    in property <string> text: "";
+    in callback submitted(string);
+    in callback changed(string);
+    in callback escape();
+    in property <bool> focused: false;
+
+    width: 100%;
+    height: 44px;
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        background: ThemeColors.input-background;
+        border-width: 1px;
+        border-color: root.focused ? ThemeColors.accent : ThemeColors.input-border;
+        border-radius: 22px;
+
+        HorizontalBox {
+            padding: 0px 16px;
+            spacing: 12px;
+            alignment: center;
+            width: 100%;
+            height: 100%;
+
+            Image {
+                source: "assets/icons/search.svg";
+                width: 20px;
+                height: 20px;
+                color: root.focused ? ThemeColors.accent : ThemeColors.text-muted;
+            }
+
+            StyledTextInput {
+                placeholder: root.placeholder;
+                border-width: 0px;
+                background: transparent;
+                padding: 0px;
+                height: 100%;
+                text: root.text;
+                edited-text => {
+                    root.text = self.text;
+                    root.changed(self.text);
+                }
+                focused => root.focused = true;
+                unfocused => root.focused = false;
+                keys-pressed(event) => {
+                    if event.key == "Return" || event.key == "Enter" {
+                        root.submitted(root.text);
+                    }
+                    if event.key == "Escape" {
+                        root.escape();
+                    }
+                }
+            }
+
+            if root.text != "" : IconButton {
+                icon: "assets/icons/x.svg";
+                icon-color: ThemeColors.text-muted;
+                clicked => root.text = "";
+                width: 32px;
+                height: 32px;
+            }
+        }
+    }
+}
+
+// --- Category Card ---
+export component CategoryCard {
+    in property <string> id: "";
+    in property <string> name: "";
+    in property <string> image-url: "";
+    in property <bool> featured: false;
+    in property <bool> selected: false;
+    in callback clicked(string);
+
+    width: 200px;
+    height: 112px;
+    cursor: pointing-hand;
+
+    Rectangle {
+        background: root.selected ? ThemeColors.selection-bg : (has-hover ? ThemeColors.card-hover : ThemeColors.card-background);
+        border-width: root.selected ? 2px : 1px;
+        border-color: root.selected ? ThemeColors.accent : (has-hover ? ThemeColors.accent : ThemeColors.card-border);
+        border-radius: 12px;
+        width: 100%;
+        height: 100%;
+        clip: true;
+        animate background { duration: 200ms; easing: ease-out; }
+        animate border-color { duration: 200ms; easing: ease-out; }
+        animate border-width { duration: 200ms; easing: ease-out; }
+
+        Image {
+            source: root.image-url;
+            width: 100%;
+            height: 100%;
+            fit: cover;
+        }
+
+        // Gradient overlay
+        Rectangle {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(0deg, ThemeColors.background 0%, transparent 60%);
+        }
+
+        // Featured badge
+        if root.featured : Rectangle {
+            width: 72px;
+            height: 24px;
+            background: ThemeColors.accent;
+            border-radius: 12px;
+            x: 12px;
+            y: 12px;
+
+            Text {
+                text: "Destacado";
+                color: ThemeColors.text-on-primary;
+                font-size: 11px;
+                font-weight: 600;
+                alignment: center;
+            }
+        }
+
+        // Name
+        Text {
+            text: root.name;
+            color: ThemeColors.text-primary;
+            font-size: 16px;
+            font-weight: 600;
+            padding: 12px;
+            horizontal-alignment: left;
+            vertical-alignment: bottom;
+            wrap: word-wrap;
+            max-lines: 2;
+        }
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        clicked => root.clicked(root.id);
+    }
+}
+
+// --- Content Card (Enhanced) ---
+export component ContentCard {
+    in property <string> id: "";
+    in property <string> title: "";
+    in property <string> image-url: "";
+    in property <string> subtitle: "";
+    in property <float> progress: 0.0;
+    in property <bool> in-my-list: false;
+    in property <bool> is-playing: false;
+    in property <string> maturity-rating: "";
+    in property <float> rating: 0.0;
+    in property <int> duration-minutes: 0;
+    in callback clicked(string);
+    in callback toggle-my-list(string);
+    in callback play(string);
+
+    width: 190px;
+    height: 310px;
+    cursor: pointing-hand;
+
+    VerticalBox {
+        spacing: 10px;
+        width: 100%;
+        height: 100%;
+
+        // Card Image Area
+        Rectangle {
+            width: 100%;
+            height: 260px;
+            background: has-hover ? ThemeColors.card-hover : ThemeColors.card-background;
+            border-width: 1px;
+            border-color: has-hover ? ThemeColors.selection-border : ThemeColors.card-border;
+            border-radius: 10px;
+            clip: true;
+            animate background { duration: 200ms; easing: ease-out; }
+            animate border-color { duration: 200ms; easing: ease-out; }
+            animate border-width { duration: 200ms; easing: ease-out; }
+
+            // Main Image
+            Image {
+                source: root.image-url;
+                width: 100%;
+                height: 100%;
+                fit: cover;
+            }
+
+            // Progress bar
+            if root.progress > 0.0 : Rectangle {
+                width: 100%;
+                height: 4px;
+                background: ThemeColors.player-progress-bg;
+                y: 256px;
+
+                Rectangle {
+                    width: root.progress * 100%;
+                    height: 100%;
+                    background: ThemeColors.player-progress-fill;
+                }
+            }
+
+            // Maturity Rating Badge
+            if root.maturity-rating != "" : Rectangle {
+                width: auto;
+                height: 20px;
+                background: ThemeColors.accent;
+                border-radius: 3px;
+                x: 8px;
+                y: 8px;
+                padding: 0px 6px;
+
+                Text {
+                    text: root.maturity-rating;
+                    color: ThemeColors.text-on-primary;
+                    font-size: 10px;
+                    font-weight: 700;
+                    alignment: center;
+                }
+            }
+
+            // Rating Badge
+            if root.rating > 0.0 : Rectangle {
+                width: auto;
+                height: 20px;
+                background: ThemeColors.success;
+                border-radius: 3px;
+                x: 8px;
+                y: root.maturity-rating != "" ? 36px : 8px;
+                padding: 0px 6px;
+
+                HorizontalBox {
+                    spacing: 4px;
+                    alignment: center;
+
+                    Image {
+                        source: "assets/icons/star.svg";
+                        width: 12px;
+                        height: 12px;
+                        color: ThemeColors.text-on-primary;
+                    }
+
+                    Text {
+                        text: root.rating.to_string();
+                        color: ThemeColors.text-on-primary;
+                        font-size: 10px;
+                        font-weight: 600;
+                    }
+                }
+            }
+
+            // Duration
+            if root.duration-minutes > 0 : Rectangle {
+                width: auto;
+                height: 20px;
+                background: ThemeColors.overlay-background;
+                border-radius: 3px;
+                x: 8px;
+                y: 260px - 28px;
+                padding: 0px 6px;
+
+                Text {
+                    text: root.duration-minutes < 60 ? "${root.duration-minutes} min" : "${root.duration-minutes / 60}h ${root.duration-minutes % 60}min";
+                    color: ThemeColors.text-primary;
+                    font-size: 10px;
+                    font-weight: 500;
+                    alignment: center;
+                }
+            }
+
+            // My List Button (hover)
+            if has-hover && !root.in-my-list : Rectangle {
+                width: 36px;
+                height: 36px;
+                background: ThemeColors.overlay-background;
+                border-radius: 18px;
+                x: 190px - 44px;
+                y: 8px;
+
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    clicked => root.toggle-my-list(root.id);
+
+                    Image {
+                        source: "assets/icons/plus.svg";
+                        width: 20px;
+                        height: 20px;
+                        color: ThemeColors.accent;
+                        x: 8px;
+                        y: 8px;
+                    }
+                }
+            }
+
+            // In My List Indicator
+            if root.in-my-list && !has-hover : Rectangle {
+                width: 32px;
+                height: 32px;
+                background: ThemeColors.accent-light;
+                border-radius: 16px;
+                x: 12px;
+                y: 12px;
+
+                Image {
+                    source: "assets/icons/check.svg";
+                    width: 20px;
+                    height: 20px;
+                    x: 6px;
+                    y: 6px;
+                    color: ThemeColors.accent;
+                }
+            }
+
+            // Play Button Overlay
+            if has-hover : Rectangle {
+                width: 100%;
+                height: 100%;
+                background: ThemeColors.overlay-background;
+
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    clicked => root.play(root.id);
+
+                    Rectangle {
+                        width: 64px;
+                        height: 64px;
+                        background: ThemeColors.accent;
+                        border-radius: 32px;
+                        x: (190 - 64) / 2;
+                        y: (260 - 64) / 2;
+
+                        Image {
+                            source: "assets/icons/play.svg";
+                            width: 28px;
+                            height: 28px;
+                            color: ThemeColors.text-on-primary;
+                            x: 18px;
+                            y: 18px;
+                        }
+                    }
+                }
+            }
+
+            // Playing Indicator
+            if root.is-playing && !has-hover : Rectangle {
+                width: 48px;
+                height: 48px;
+                background: ThemeColors.accent;
+                border-radius: 24px;
+                x: (190 - 48) / 2;
+                y: (260 - 48) / 2;
+
+                Image {
+                    source: "assets/icons/pause.svg";
+                    width: 24px;
+                    height: 24px;
+                    x: 12px;
+                    y: 12px;
+                    color: ThemeColors.text-on-primary;
+                }
+            }
+        }
+
+        // Title and Info
+        VerticalBox {
+            spacing: 6px;
+            width: 100%;
+            height: auto;
+
+            Text {
+                text: root.title;
+                color: ThemeColors.text-primary;
+                font-size: 14px;
+                font-weight: 600;
+                wrap: word-wrap;
+                max-lines: 2;
+                horizontal-alignment: left;
+            }
+
+            if root.subtitle != "" : Text {
+                text: root.subtitle;
+                color: ThemeColors.text-muted;
+                font-size: 12px;
+                wrap: word-wrap;
+                max-lines: 1;
+                horizontal-alignment: left;
+            }
+        }
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        clicked => root.clicked(root.id);
+    }
+}
+
+// --- Carousel/Section (Enhanced) ---
+export component ContentSection {
+    in property <string> title: "";
+    in property <bool> show-view-all: true;
+    in property <bool> loading: false;
+    in property <string> view-all-action: "";
+    in callback view-all();
+
+    height: 340px;
+    width: 100%;
+
+    VerticalBox {
+        spacing: 16px;
+        width: 100%;
+        height: 100%;
+
+        // Section header
+        HorizontalBox {
+            height: 36px;
+            padding: 0px 8px;
+            spacing: 16px;
+
+            Text {
+                text: root.title;
+                color: ThemeColors.text-primary;
+                font-size: 22px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+
+            if root.show-view-all : HorizontalBox {
+                horizontal-alignment: right;
+                width: 100%;
+
+                GhostButton {
+                    text: "Ver todo";
+                    clicked => root.view-all();
+                }
+            }
+        }
+
+        // Content carousel
+        if root.loading : HorizontalBox {
+            width: 100%;
+            height: 280px;
+            alignment: center;
+
+            VerticalBox {
+                alignment: center;
+                spacing: 16px;
+
+                Rectangle {
+                    width: 40px;
+                    height: 40px;
+                    background: ThemeColors.surface;
+                    border-radius: 20px;
+                    animate background { duration: 1000ms; easing: linear; loop: true; }
+                }
+
+                Text {
+                    text: "Cargando contenido...";
+                    color: ThemeColors.text-muted;
+                    font-size: 14px;
+                }
+            }
+        } else : ScrollView {
+            width: 100%;
+            height: 280px;
+            horizontal: true;
+            vertical: false;
+            scrollbar-width: 6px;
+            scrollbar-color: ThemeColors.scrollbar-thumb;
+            scrollbar-track-color: ThemeColors.scrollbar-track;
+
+            HorizontalBox {
+                spacing: 16px;
+                padding: 0px 8px;
+                width: auto;
+                height: 100%;
+                // Content cards injected via model
+            }
+        }
+    }
+}
+
+// --- Loading States ---
+export component SkeletonLoader {
+    in property <int> width: 190;
+    in property <int> height: 310;
+
+    width: root.width;
+    height: root.height;
+
+    VerticalBox {
+        spacing: 10px;
+        width: 100%;
+        height: 100%;
+
+        Rectangle {
+            width: 100%;
+            height: 260px;
+            background: ThemeColors.surface;
+            border-radius: 10px;
+            animate background { duration: 1500ms; easing: ease-in-out; loop: true; }
+        }
+
+        Rectangle {
+            width: 85%;
+            height: 16px;
+            background: ThemeColors.surface;
+            border-radius: 4px;
+            animate background { duration: 1500ms; easing: ease-in-out; loop: true; }
+        }
+
+        Rectangle {
+            width: 60%;
+            height: 14px;
+            background: ThemeColors.surface;
+            border-radius: 4px;
+            animate background { duration: 1500ms; easing: ease-in-out; loop: true; }
+        }
+    }
+}
+
+export component PageLoader {
+    in property <string> message: "Cargando...";
+    in property <bool> fullscreen: true;
+
+    width: root.fullscreen ? 100% : auto;
+    height: root.fullscreen ? 100% : auto;
+
+    VerticalBox {
+        alignment: center;
+        spacing: 20px;
+
+        Rectangle {
+            width: 48px;
+            height: 48px;
+            background: ThemeColors.accent;
+            border-radius: 24px;
+        }
+
+        Text {
+            text: root.message;
+            color: ThemeColors.text-secondary;
+            font-size: 16px;
+        }
+    }
+}
+
+// --- Error State ---
+export component ErrorState {
+    in property <string> title: "Algo salió mal";
+    in property <string> message: "No se pudo cargar el contenido. Inténtalo de nuevo.";
+    in property <string> button-text: "Reintentar";
+    in property <string> icon: "assets/icons/error.svg";
+    in callback clicked;
+
+    width: 100%;
+    height: 100%;
+
+    VerticalBox {
+        alignment: center;
+        spacing: 20px;
+        padding: 40px;
+
+        Image {
+            source: root.icon;
+            width: 80px;
+            height: 80px;
+            color: ThemeColors.error;
+        }
+
+        VerticalBox {
+            alignment: center;
+            spacing: 10px;
+
+            Text {
+                text: root.title;
+                color: ThemeColors.text-primary;
+                font-size: 22px;
+                font-weight: 600;
+            }
+
+            Text {
+                text: root.message;
+                color: ThemeColors.text-secondary;
+                font-size: 15px;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+                max-width: 440px;
+            }
+        }
+
+        PrimaryButton {
+            text: root.button-text;
+            clicked => root.clicked();
+        }
+    }
+}
+
+// --- Empty State ---
+export component EmptyState {
+    in property <string> title: "No hay contenido";
+    in property <string> message: "No se encontraron elementos.";
+    in property <string> icon: "assets/icons/empty.svg";
+    in property <string> action-text: "";
+    in callback action();
+
+    width: 100%;
+    height: 100%;
+
+    VerticalBox {
+        alignment: center;
+        spacing: 20px;
+        padding: 40px;
+
+        Image {
+            source: root.icon;
+            width: 96px;
+            height: 96px;
+            color: ThemeColors.text-muted;
+        }
+
+        VerticalBox {
+            alignment: center;
+            spacing: 10px;
+
+            Text {
+                text: root.title;
+                color: ThemeColors.text-primary;
+                font-size: 22px;
+                font-weight: 600;
+            }
+
+            Text {
+                text: root.message;
+                color: ThemeColors.text-secondary;
+                font-size: 15px;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+                max-width: 440px;
+            }
+        }
+
+        if root.action-text != "" : PrimaryButton {
+            text: root.action-text;
+            clicked => root.action();
+        }
+    }
+}
+
+// --- Modal ---
+export component Modal {
+    in property <bool> visible: false;
+    in property <string> title: "";
+    in property <string> message: "";
+    in property <string> confirm-text: "Confirmar";
+    in property <string> cancel-text: "Cancelar";
+    in property <bool> danger: false;
+    in callback confirmed();
+    in callback cancelled();
+
+    width: 100%;
+    height: 100%;
+
+    if root.visible : Rectangle {
+        width: 100%;
+        height: 100%;
+        background: ThemeColors.overlay-background;
+
+        Rectangle {
+            width: 440px;
+            max-width: 90%;
+            background: ThemeColors.background-elevated;
+            border-width: 1px;
+            border-color: ThemeColors.surface-border;
+            border-radius: 16px;
+            x: (parent.width - width) / 2;
+            y: (parent.height - height) / 2;
+
+            VerticalBox {
+                padding: 32px;
+                spacing: 24px;
+
+                Text {
+                    text: root.title;
+                    color: ThemeColors.text-primary;
+                    font-size: 20px;
+                    font-weight: 600;
+                }
+
+                Text {
+                    text: root.message;
+                    color: ThemeColors.text-secondary;
+                    font-size: 15px;
+                    wrap: word-wrap;
+                }
+
+                HorizontalBox {
+                    spacing: 12px;
+                    horizontal-alignment: right;
+
+                    GhostButton {
+                        text: root.cancel-text;
+                        clicked => root.cancelled();
+                    }
+
+                    if root.danger : DangerButton {
+                        text: root.confirm-text;
+                        clicked => root.confirmed();
+                    } else : PrimaryButton {
+                        text: root.confirm-text;
+                        clicked => root.confirmed();
+                    }
+                }
+            }
+        }
+    }
+}
+
+// --- Toast Notification ---
+export component Toast {
+    in property <string> message: "";
+    in property <string> type: "info"; // info, success, warning, error
+    in property <int> duration: 4000;
+    in callback dismissed();
+
+    width: 360px;
+    height: auto;
+
+    Rectangle {
+        background: root.type == "error" ? ThemeColors.error-light : (root.type == "success" ? ThemeColors.success-light : (root.type == "warning" ? ThemeColors.warning-light : ThemeColors.info-light));
+        border-width: 1px;
+        border-color: root.type == "error" ? ThemeColors.error : (root.type == "success" ? ThemeColors.success : (root.type == "warning" ? ThemeColors.warning : ThemeColors.info));
+        border-radius: 10px;
+        padding: 16px 20px;
+        width: 100%;
+        height: auto;
+
+        HorizontalBox {
+            spacing: 12px;
+            alignment: center;
+
+            Image {
+                source: root.type == "error" ? "assets/icons/error-circle.svg" : (root.type == "success" ? "assets/icons/check-circle.svg" : (root.type == "warning" ? "assets/icons/alert.svg" : "assets/icons/info.svg"));
+                width: 24px;
+                height: 24px;
+                color: root.type == "error" ? ThemeColors.error : (root.type == "success" ? ThemeColors.success : (root.type == "warning" ? ThemeColors.warning : ThemeColors.info));
+            }
+
+            Text {
+                text: root.message;
+                color: root.type == "error" ? ThemeColors.error : (root.type == "success" ? ThemeColors.success : (root.type == "warning" ? ThemeColors.warning : ThemeColors.info));
+                font-size: 14px;
+                wrap: word-wrap;
+            }
+        }
+    }
+}
+
+// --- Toast Container ---
+export component ToastContainer {
+    in property <bool> visible: false;
+    in property <string> message: "";
+    in property <string> type: "info";
+
+    width: 100%;
+    height: 100%;
+
+    if root.visible : Rectangle {
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+
+        VerticalBox {
+            alignment: end;
+            horizontal-alignment: end;
+            padding: 24px;
+            spacing: 12px;
+
+            Toast {
+                message: root.message
+                type: root.type
+            }
+        }
+    }
+}
+
+// --- Divider ---
+export component Divider {
+    in property <string> text: "";
+    in property <color> color: ThemeColors.surface-border;
+
+    height: 24px;
+
+    HorizontalBox {
+        alignment: center;
+        spacing: 16px;
+        width: 100%;
+
+        Rectangle {
+            width: 100%;
+            height: 1px;
+            background: root.color;
+        }
+
+        if root.text != "" : Text {
+            text: root.text;
+            color: ThemeColors.text-muted;
+            font-size: 13px;
+        }
+
+        Rectangle {
+            width: 100%;
+            height: 1px
+            background: root.color;
+        }
+    }
+}
+
+// --- Badge ---
+export component Badge {
+    in property <string> text: "";
+    in property <color> background: ThemeColors.accent;
+    in property <color> color: ThemeColors.text-on-primary;
+
+    height: 20px;
+    padding: 0px 8px;
+    background: root.background;
+    border-radius: 10px;
+
+    Text {
+        text: root.text;
+        color: root.color;
+        font-size: 11px;
+        font-weight: 600;
+        alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// --- Section Header ---
+export component SectionHeader {
+    in property <string> title: "";
+    in property <string> subtitle: "";
+    in property <string> action-text: "";
+    in callback action();
+
+    height: 48px;
+    width: 100%;
+
+    HorizontalBox {
+        spacing: 16px;
+        alignment: center;
+        width: 100%;
+        padding: 0px 8px;
+
+        VerticalBox {
+            spacing: 2px;
+
+            Text {
+                text: root.title;
+                color: ThemeColors.text-primary;
+                font-size: 22px;
+                font-weight: 700;
+            }
+
+            if root.subtitle != "" : Text {
+                text: root.subtitle;
+                color: ThemeColors.text-muted;
+                font-size: 13px;
+            }
+        }
+
+        if root.action-text != "" : HorizontalBox {
+            horizontal-alignment: right;
+            width: 100%;
+
+            GhostButton {
+                text: root.action-text;
+                clicked => root.action();
+            }
+        }
+    }
+}

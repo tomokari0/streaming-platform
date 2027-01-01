@@ -1,0 +1,81 @@
+# Streaming Platform Configuration
+# Copy this file to config/local.toml and customize for your environment
+
+[app]
+name = "Streaming Platform"
+version = "0.1.0"
+environment = "development"  # development, staging, production
+log_level = "debug"          # trace, debug, info, warn, error
+
+[window]
+title = "Streaming Platform"
+width = 1280
+height = 720
+min_width = 1024
+min_height = 600
+resizable = true
+fullscreen = false
+vsync = true
+theme = "dark"  # dark, light, system
+
+[firebase]
+api_key = ""  # Set via FIREBASE_API_KEY env var
+project_id = ""  # Set via FIREBASE_PROJECT_ID env var
+auth_domain = ""  # Set via FIREBASE_AUTH_DOMAIN env var
+storage_bucket = ""  # Set via FIREBASE_STORAGE_BUCKET env var
+# Google OAuth (optional, for Google sign-in)
+google_client_id = ""  # Set via GOOGLE_CLIENT_ID env var
+google_client_secret = ""  # Set via GOOGLE_CLIENT_SECRET env var
+
+[gstreamer]
+# Hardware acceleration preferences (auto, vaapi, nvdec, dxva2, videotoolbox, none)
+hw_accel = "auto"
+# Buffer duration in milliseconds
+buffer_duration_ms = 5000
+# Low latency mode
+low_latency = false
+# Enable gapless playback
+gapless = true
+
+[cache]
+# Metadata cache TTL in seconds
+metadata_ttl_secs = 3600
+# Image cache size in MB
+image_cache_size_mb = 100
+# Enable persistent cache
+persistent = true
+
+[network]
+# Request timeout in seconds
+request_timeout_secs = 30
+# Max concurrent connections
+max_connections = 10
+# Retry attempts for failed requests
+retry_attempts = 3
+# Retry base delay in milliseconds
+retry_base_delay_ms = 1000
+
+[player]
+# Default volume (0.0 - 1.0)
+default_volume = 0.8
+# Remember playback position
+remember_position = true
+# Auto-play next episode
+autoplay_next = false
+# Subtitle defaults
+subtitle_font_size = 18
+subtitle_color = "#FFFFFF"
+subtitle_outline = true
+subtitle_background = "#00000080"
+
+[ui]
+# Animation duration in milliseconds
+animation_duration_ms = 200
+# Image loading placeholder color
+placeholder_color = "#1E1E1E"
+# Accent color (hex)
+accent_color = "#E50914"
+# Enable animations
+animations_enabled = true
+# Compact mode for dense layouts
+compact_mode = false

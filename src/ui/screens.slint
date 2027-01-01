@@ -1,0 +1,2029 @@
+import { ThemeColors } from "themes/colors.slint";
+import { 
+    PrimaryButton, SecondaryButton, GhostButton, DangerButton, IconButton,
+    StyledTextInput, PasswordInput, StyledCheckBox, StyledSlider,
+    SearchBar, ProfileAvatar, ContentCard, ContentSection, CategoryCard,
+    SkeletonLoader, PageLoader, ErrorState, EmptyState, Modal, ToastContainer,
+    SectionHeader, Divider, Badge
+} from "components.slint";
+
+// ============================================================================
+// Authentication Screens
+// ============================================================================
+
+export component LoginScreen {
+    in property <bool> loading: false;
+    in property <string> error-message: "";
+    in property <string> email: "";
+    in property <string> password: "";
+    in property <bool> remember-me: false;
+    in callback login-email(string, string, bool);
+    in callback login-google();
+    in callback go-to-register();
+    in callback go-to-forgot-password();
+
+    width: 100%;
+    height: 100%;
+
+    Rectangle {
+        background: ThemeColors.background;
+        width: 100%;
+        height: 100%;
+
+        Rectangle {
+            width: 440px;
+            max-width: 92%;
+            background: ThemeColors.background-elevated;
+            border-width: 1px;
+            border-color: ThemeColors.surface-border;
+            border-radius: 16px;
+            x: (parent.width - width) / 2;
+            y: (parent.height - height) / 2;
+
+            VerticalBox {
+                padding: 48px;
+                spacing: 28px;
+                width: 100%;
+                height: 100%;
+
+                // Logo & Title
+                VerticalBox {
+                    alignment: center;
+                    spacing: 12px;
+
+                    Image {
+                        source: "assets/icons/logo.svg";
+                        width: 72px;
+                        height: 72px;
+                        color: ThemeColors.accent;
+                    }
+
+                    Text {
+                        text: "Streaming Platform";
+                        color: ThemeColors.text-primary;
+                        font-size: 28px;
+                        font-weight: 700;
+                    }
+
+                    Text {
+                        text: "Inicia sesión para continuar disfrutando";
+                        color: ThemeColors.text-secondary;
+                        font-size: 15px;
+                    }
+                }
+
+                // Error Message
+                if root.error-message != "" : Rectangle {
+                    background: ThemeColors.error-light;
+                    border-radius: 10px;
+                    padding: 14px 18px;
+                    animate opacity { duration: 200ms; }
+
+                    HorizontalBox {
+                        spacing: 10px;
+                        alignment: center;
+
+                        Image {
+                            source: "assets/icons/alert-circle.svg";
+                            width: 20px;
+                            height: 20px;
+                            color: ThemeColors.error;
+                        }
+
+                        Text {
+                            text: root.error-message;
+                            color: ThemeColors.error;
+                            font-size: 14px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+
+                // Form
+                VerticalBox {
+                    spacing: 18px;
+
+                    StyledTextInput {
+                        placeholder: "Correo electrónico";
+                        type: "email";
+                        text: root.email;
+                        edited-text => root.email = self.text;
+                        error: root.error-message != "" && root.email == "";
+                    }
+
+                    PasswordInput {
+                        placeholder: "Contraseña";
+                        text: root.password;
+                        edited-text => root.password = self.text;
+                        error: root.error-message != "" && root.password == "";
+                    }
+
+                    HorizontalBox {
+                        spacing: 12px;
+
+                        StyledCheckBox {
+                            text: "Recordarme";
+                            checked: root.remember-me;
+                            clicked => root.remember-me = !root.remember-me;
+                        }
+
+                        GhostButton {
+                            text: "¿Olvidaste tu contraseña?";
+                            padding: 0px;
+                            clicked => root.go-to-forgot-password();
+                        }
+                    }
+
+                    PrimaryButton {
+                        text: "Iniciar sesión";
+                        full-width: true;
+                        loading: root.loading;
+                        disabled: root.loading || root.email == "" || root.password == "";
+                        clicked => root.login-email(root.email, root.password, root.remember-me);
+                    }
+                }
+
+                // Divider
+                Divider {
+                    text: "O continúa con"
+                }
+
+                // Google Sign In
+                SecondaryButton {
+                    text: "Continuar con Google";
+                    full-width: true;
+                    loading: root.loading;
+                    disabled: root.loading;
+                    clicked => root.login-google();
+
+                    HorizontalBox {
+                        spacing: 10px;
+                        alignment: center;
+
+                        Image {
+                            source: "assets/icons/google.svg";
+                            width: 20px;
+                            height: 20px;
+                        }
+
+                        Text {
+                            text: "Continuar con Google";
+                            color: ThemeColors.button-secondary-text;
+                            font-size: 15px;
+                            font-weight: 500;
+                        }
+                    }
+                }
+
+                // Register Link
+                HorizontalBox {
+                    alignment: center;
+                    spacing: 6px;
+
+                    Text {
+                        text: "¿No tienes cuenta?";
+                        color: ThemeColors.text-secondary;
+                        font-size: 14px;
+                    }
+
+                    GhostButton {
+                        text: "Regístrate";
+                        padding: 0px;
+                        clicked => root.go-to-register();
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component RegisterScreen {
+    in property <bool> loading: false;
+    in property <string> error-message: "";
+    in property <string> display-name: "";
+    in property <string> email: "";
+    in property <string> password: "";
+    in property <string> confirm-password: "";
+    in property <bool> terms-accepted: false;
+    in callback register(string, string, string, bool);
+    in callback go-to-login();
+
+    width: 100%;
+    height: 100%;
+
+    Rectangle {
+        background: ThemeColors.background;
+        width: 100%;
+        height: 100%;
+
+        Rectangle {
+            width: 440px;
+            max-width: 92%;
+            background: ThemeColors.background-elevated;
+            border-width: 1px;
+            border-color: ThemeColors.surface-border;
+            border-radius: 16px;
+            x: (parent.width - width) / 2;
+            y: (parent.height - height) / 2;
+
+            VerticalBox {
+                padding: 48px;
+                spacing: 28px;
+                width: 100%;
+                height: 100%;
+
+                VerticalBox {
+                    alignment: center;
+                    spacing: 12px;
+
+                    Image {
+                        source: "assets/icons/logo.svg";
+                        width: 72px;
+                        height: 72px;
+                        color: ThemeColors.accent;
+                    }
+
+                    Text {
+                        text: "Crear cuenta";
+                        color: ThemeColors.text-primary;
+                        font-size: 28px;
+                        font-weight: 700;
+                    }
+
+                    Text {
+                        text: "Regístrate para empezar a ver";
+                        color: ThemeColors.text-secondary;
+                        font-size: 15px;
+                    }
+                }
+
+                if root.error-message != "" : Rectangle {
+                    background: ThemeColors.error-light;
+                    border-radius: 10px;
+                    padding: 14px 18px;
+
+                    HorizontalBox {
+                        spacing: 10px;
+                        alignment: center;
+
+                        Image {
+                            source: "assets/icons/alert-circle.svg";
+                            width: 20px;
+                            height: 20px;
+                            color: ThemeColors.error;
+                        }
+
+                        Text {
+                            text: root.error-message;
+                            color: ThemeColors.error;
+                            font-size: 14px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+
+                VerticalBox {
+                    spacing: 18px;
+
+                    StyledTextInput {
+                        placeholder: "Nombre completo";
+                        type: "text";
+                        text: root.display-name;
+                        edited-text => root.display-name = self.text;
+                    }
+
+                    StyledTextInput {
+                        placeholder: "Correo electrónico";
+                        type: "email";
+                        text: root.email;
+                        edited-text => root.email = self.text;
+                    }
+
+                    PasswordInput {
+                        placeholder: "Contraseña (mín. 8 caracteres)";
+                        text: root.password;
+                        edited-text => root.password = self.text;
+                    }
+
+                    PasswordInput {
+                        placeholder: "Confirmar contraseña";
+                        text: root.confirm-password;
+                        edited-text => root.confirm-password = self.text;
+                    }
+
+                    StyledCheckBox {
+                        text: "Acepto los Términos de Servicio y la Política de Privacidad";
+                        checked: root.terms-accepted;
+                        clicked => root.terms-accepted = !root.terms-accepted;
+                    }
+
+                    PrimaryButton {
+                        text: "Crear cuenta";
+                        full-width: true;
+                        loading: root.loading;
+                        disabled: root.loading || root.display-name == "" || root.email == "" || root.password == "" || root.confirm-password == "" || !root.terms-accepted;
+                        clicked => root.register(root.email, root.password, root.display-name, root.terms-accepted);
+                    }
+                }
+
+                HorizontalBox {
+                    alignment: center;
+                    spacing: 6px;
+
+                    Text {
+                        text: "¿Ya tienes cuenta?";
+                        color: ThemeColors.text-secondary;
+                        font-size: 14px;
+                    }
+
+                    GhostButton {
+                        text: "Inicia sesión";
+                        padding: 0px;
+                        clicked => root.go-to-login();
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component PasswordResetScreen {
+    in property <bool> loading: false;
+    in property <string> error-message: "";
+    in property <string> email: "";
+    in property <bool> email-sent: false;
+    in callback reset-password(string);
+    in callback go-to-login();
+
+    width: 100%;
+    height: 100%;
+
+    Rectangle {
+        background: ThemeColors.background;
+        width: 100%;
+        height: 100%;
+
+        Rectangle {
+            width: 440px;
+            max-width: 92%;
+            background: ThemeColors.background-elevated;
+            border-width: 1px;
+            border-color: ThemeColors.surface-border;
+            border-radius: 16px;
+            x: (parent.width - width) / 2;
+            y: (parent.height - height) / 2;
+
+            VerticalBox {
+                padding: 48px;
+                spacing: 28px;
+
+                VerticalBox {
+                    alignment: center;
+                    spacing: 12px;
+
+                    Image {
+                        source: "assets/icons/logo.svg";
+                        width: 72px;
+                        height: 72px;
+                        color: ThemeColors.accent;
+                    }
+
+                    Text {
+                        text: root.email-sent ? "¡Correo enviado!" : "Recuperar contraseña";
+                        color: ThemeColors.text-primary;
+                        font-size: 28px;
+                        font-weight: 700;
+                    }
+
+                    Text {
+                        text: root.email-sent 
+                            ? "Revisa tu bandeja de entrada para restablecer tu contraseña."
+                            : "Ingresa tu correo para recibir un enlace de recuperación";
+                        color: ThemeColors.text-secondary;
+                        font-size: 15px;
+                        horizontal-alignment: center;
+                        wrap: word-wrap;
+                    }
+                }
+
+                if !root.email-sent : VerticalBox {
+                    spacing: 18px;
+
+                    if root.error-message != "" : Rectangle {
+                        background: ThemeColors.error-light;
+                        border-radius: 10px;
+                        padding: 14px 18px;
+
+                        HorizontalBox {
+                            spacing: 10px;
+                            alignment: center;
+
+                            Image {
+                                source: "assets/icons/alert-circle.svg";
+                                width: 20px;
+                                height: 20px;
+                                color: ThemeColors.error;
+                            }
+
+                            Text {
+                                text: root.error-message;
+                                color: ThemeColors.error;
+                                font-size: 14px;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    StyledTextInput {
+                        placeholder: "Correo electrónico";
+                        type: "email";
+                        text: root.email;
+                        edited-text => root.email = self.text;
+                    }
+
+                    PrimaryButton {
+                        text: "Enviar enlace de recuperación";
+                        full-width: true;
+                        loading: root.loading;
+                        disabled: root.loading || root.email == "";
+                        clicked => root.reset-password(root.email);
+                    }
+                }
+
+                GhostButton {
+                    text: "Volver al inicio de sesión";
+                    full-width: true;
+                    clicked => root.go-to-login();
+                }
+            }
+        }
+    }
+}
+
+// ============================================================================
+// Main App Screens
+// ============================================================================
+
+export component HomeScreen {
+    in property <bool> loading: false;
+    in property <string> error-message: "";
+    in property <bool> has-categories: false;
+    in callback retry();
+    in callback open-category(string);
+    in callback open-detail(string);
+    in callback toggle-my-list(string);
+    in callback play(string);
+
+    width: 100%;
+    height: 100%;
+
+    if root.loading : PageLoader {
+        message: "Cargando inicio..."
+        fullscreen: true
+    } else if root.error-message != "" : ErrorState {
+        title: "No se pudo cargar el inicio"
+        message: root.error-message
+        button-text: "Reintentar"
+        clicked => root.retry()
+    } else if !root.has-categories : EmptyState {
+        title: "No hay categorías disponibles"
+        message: "Configura categorías en Firebase para ver contenido."
+        icon: "assets/icons/folder-open.svg"
+        action-text: "Reintentar"
+        action => root.retry()
+    } else : ScrollView {
+        width: 100%;
+        height: 100%;
+        vertical: true;
+        horizontal: false;
+        scrollbar-width: 8px;
+        scrollbar-color: ThemeColors.scrollbar-thumb;
+        scrollbar-track-color: ThemeColors.scrollbar-track;
+
+        VerticalBox {
+            padding: 24px 0px;
+            spacing: 36px;
+            width: 100%;
+
+            // Hero Section - Featured Content
+            Rectangle {
+                width: 100%;
+                height: 480px;
+                background: ThemeColors.background-elevated;
+                margin: 0px 24px;
+
+                // Featured content would be rendered here
+                VerticalBox {
+                    alignment: center;
+                    spacing: 16px;
+                    padding: 48px;
+
+                    Image {
+                        source: "assets/images/hero-placeholder.svg";
+                        width: 400px;
+                        height: 225px;
+                        color: ThemeColors.text-muted;
+                    }
+
+                    Text {
+                        text: "Contenido destacado aparecerá aquí";
+                        color: ThemeColors.text-secondary;
+                        font-size: 18px;
+                    }
+
+                    Text {
+                        text: "Conecta tu base de datos de Firebase para ver películas y series destacadas";
+                        color: ThemeColors.text-muted;
+                        font-size: 14px;
+                        horizontal-alignment: center;
+                        wrap: word-wrap;
+                        max-width: 500px;
+                    }
+                }
+            }
+
+            // Continue Watching Section
+            ContentSection {
+                title: "Continuar viendo"
+                show-view-all: false
+                loading: false
+
+                // Continue watching items would be injected here
+            }
+
+            // Categories Sections (Dynamic)
+            // Each category would render a ContentSection with its items
+        }
+    }
+}
+
+export component BrowseScreen {
+    in property <bool> loading: false;
+    in property <string> search-query: "";
+    in property <string> selected-category: "";
+    in property <string> error-message: "";
+    in callback search(string);
+    in callback select-category(string);
+    in callback clear-filters();
+    in callback open-detail(string);
+
+    width: 100%;
+    height: 100%;
+
+    if root.loading : PageLoader {
+        message: "Cargando explorar..."
+        fullscreen: true
+    } else if root.error-message != "" : ErrorState {
+        title: "Error al cargar"
+        message: root.error-message
+        button-text: "Reintentar"
+        clicked => root.search("")
+    } else : ScrollView {
+        width: 100%;
+        height: 100%;
+        vertical: true;
+        horizontal: false;
+        scrollbar-width: 8px;
+        scrollbar-color: ThemeColors.scrollbar-thumb;
+        scrollbar-track-color: ThemeColors.scrollbar-track;
+
+        VerticalBox {
+            spacing: 24px;
+            width: 100%;
+            padding: 0px 24px 24px 24px;
+
+            // Category Filter Bar
+            Rectangle {
+                height: 56px;
+                background: ThemeColors.background-elevated;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: ThemeColors.surface-border;
+
+                ScrollView {
+                    horizontal: true;
+                    vertical: false;
+                    width: 100%;
+                    height: 100%;
+                    scrollbar-width: 0px;
+
+                    HorizontalBox {
+                        spacing: 8px;
+                        padding: 0px 16px;
+                        height: 100%;
+                        alignment: center;
+
+                        // All filter
+                        TouchArea {
+                            width: auto;
+                            height: 40px;
+                            clicked => root.select-category("");
+
+                            Rectangle {
+                                width: auto;
+                                height: 40px;
+                                background: root.selected-category == "" ? ThemeColors.accent : ThemeColors.surface;
+                                border-radius: 20px;
+                                padding: 0px 20px;
+
+                                Text {
+                                    text: "Todo";
+                                    color: root.selected-category == "" ? ThemeColors.text-on-primary : ThemeColors.text-primary;
+                                    font-size: 14px;
+                                    font-weight: root.selected-category == "" ? 600 : 500;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+
+                        // Category pills would be injected dynamically
+                    }
+                }
+            }
+
+            // Search Results / Category Content
+            if root.search-query != "" : SectionHeader {
+                title: "Resultados para \"${root.search-query}\""
+                subtitle: "Películas, series y más"
+            } else if root.selected-category != "" : SectionHeader {
+                title: "Explorando: ${root.selected-category}"
+                subtitle: "Todo el contenido de esta categoría"
+            }
+
+            // Content grid would be here
+        }
+    }
+}
+
+export component CategoryScreen {
+    in property <bool> loading: false;
+    in property <string> error-message: "";
+    in callback retry();
+    in callback open-detail(string);
+
+    width: 100%;
+    height: 100%;
+
+    if root.loading : PageLoader {
+        message: "Cargando categorías..."
+        fullscreen: true
+    } else if root.error-message != "" : ErrorState {
+        title: "Error al cargar categorías"
+        message: root.error-message
+        button-text: "Reintentar"
+        clicked => root.retry()
+    } else : ScrollView {
+        width: 100%;
+        height: 100%;
+        vertical: true;
+        horizontal: false;
+        scrollbar-width: 8px;
+        scrollbar-color: ThemeColors.scrollbar-thumb;
+        scrollbar-track-color: ThemeColors.scrollbar-track;
+
+        VerticalBox {
+            padding: 24px;
+            spacing: 24px;
+            width: 100%;
+
+            SectionHeader {
+                title: "Categorías"
+                subtitle: "Explora todo el contenido por género"
+            }
+
+            // Categories Grid
+            ScrollView {
+                horizontal: true;
+                vertical: false;
+                width: 100%;
+                height: 140px;
+                scrollbar-width: 6px;
+                scrollbar-color: ThemeColors.scrollbar-thumb;
+
+                HorizontalBox {
+                    spacing: 16px;
+                    padding: 0px 8px;
+                    height: 140px;
+
+                    // Category cards injected dynamically
+                }
+            }
+
+            Divider {}
+
+            SectionHeader {
+                title: "Todas las categorías"
+                subtitle: "Lista completa"
+            }
+
+            // Full category list
+        }
+    }
+}
+
+export component DetailScreen {
+    in property <string> media-id: "";
+    in property <bool> loading: false;
+    in property <string> error-message: "";
+    in property <bool> in-my-list: false;
+    in callback play();
+    in callback toggle-my-list();
+    in callback go-back();
+    in callback open-player();
+
+    width: 100%;
+    height: 100%;
+
+    if root.loading : PageLoader {
+        message: "Cargando detalles..."
+        fullscreen: true
+    } else if root.error-message != "" : ErrorState {
+        title: "No se pudo cargar"
+        message: root.error-message
+        button-text: "Volver"
+        clicked => root.go-back()
+    } else : ScrollView {
+        width: 100%;
+        height: 100%;
+        vertical: true;
+        horizontal: false;
+        scrollbar-width: 8px;
+        scrollbar-color: ThemeColors.scrollbar-thumb;
+        scrollbar-track-color: ThemeColors.scrollbar-track;
+
+        VerticalBox {
+            width: 100%;
+            spacing: 0px;
+
+            // Backdrop / Hero
+            Rectangle {
+                width: 100%;
+                height: 520px;
+                background: ThemeColors.background-elevated;
+
+                // Backdrop image
+                Image {
+                    source: "" // backdrop-url would be here
+                    width: 100%;
+                    height: 100%;
+                    fit: cover;
+                    opacity: 0.6;
+                }
+
+                // Gradient overlay
+                Rectangle {
+                    width: 100%;
+                    height: 100%;
+                    background: linear-gradient(180deg, transparent 50%, ThemeColors.background 100%);
+                }
+
+                // Content Info Overlay
+                VerticalBox {
+                    padding: 32px;
+                    spacing: 16px;
+                    width: 100%;
+                    height: 100%;
+                    alignment: end;
+
+                    // Back button
+                    HorizontalBox {
+                        spacing: 12px;
+                        alignment: start;
+
+                        IconButton {
+                            icon: "assets/icons/arrow-left.svg"
+                            tooltip: "Volver"
+                            clicked => root.go-back()
+                        }
+                    }
+
+                    // Title & Meta
+                    VerticalBox {
+                        spacing: 12px;
+                        padding: 0px 24px;
+
+                        Text {
+                            text: "Título del Contenido" // media.title
+                            color: ThemeColors.text-primary
+                            font-size: 36px
+                            font-weight: 700
+                            wrap: word-wrap
+                            max-lines: 2
+                        }
+
+                        HorizontalBox {
+                            spacing: 16px
+                            alignment: center
+
+                            Badge {
+                                text: "PG-13"
+                                background: ThemeColors.accent
+                            }
+
+                            Badge {
+                                text: "2024"
+                                background: ThemeColors.surface
+                                color: ThemeColors.text-secondary
+                            }
+
+                            Badge {
+                                text: "142 min"
+                                background: ThemeColors.surface
+                                color: ThemeColors.text-secondary
+                            }
+
+                            HorizontalBox {
+                                spacing: 4px
+                                alignment: center
+
+                                Image {
+                                    source: "assets/icons/star.svg"
+                                    width: 16px
+                                    height: 16px
+                                    color: ThemeColors.warning
+                                }
+
+                                Text {
+                                    text: "8.5"
+                                    color: ThemeColors.text-primary
+                                    font-size: 14px
+                                    font-weight: 600
+                                }
+                            }
+                        }
+
+                        Text {
+                            text: "Descripción detallada del contenido. Aquí se mostraría la sinopsis completa de la película o serie."
+                            color: ThemeColors.text-secondary
+                            font-size: 15px
+                            wrap: word-wrap
+                            max-width: 800px
+                        }
+
+                        // Action Buttons
+                        HorizontalBox {
+                            spacing: 16px
+
+                            PrimaryButton {
+                                text: "Reproducir"
+                                full-width: false
+                                clicked => root.open-player()
+
+                                HorizontalBox {
+                                    spacing: 8px
+                                    alignment: center
+
+                                    Image {
+                                        source: "assets/icons/play.svg"
+                                        width: 20px
+                                        height: 20px
+                                    }
+
+                                    Text {
+                                        text: "Reproducir"
+                                    }
+                                }
+                            }
+
+                            SecondaryButton {
+                                text: root.in-my-list ? "En mi lista" : "Añadir a mi lista"
+                                full-width: false
+                                clicked => root.toggle-my-list()
+
+                                HorizontalBox {
+                                    spacing: 8px
+                                    alignment: center
+
+                                    Image {
+                                        source: root.in-my-list ? "assets/icons/check.svg" : "assets/icons/plus.svg"
+                                        width: 20px
+                                        height: 20px
+                                    }
+
+                                    Text {
+                                        text: root.in-my-list ? "En mi lista" : "Mi lista"
+                                    }
+                                }
+                            }
+
+                            GhostButton {
+                                text: "Más info"
+                                full-width: false
+                            }
+                        }
+                    }
+
+                    // Cast & Crew
+                    if false : VerticalBox { // would show if cast exists
+                        Divider {}
+
+                        SectionHeader {
+                            title: "Reparto y equipo"
+                        }
+
+                        ScrollView {
+                            horizontal: true
+                            vertical: false
+                            width: 100%
+                            height: 120px
+                            scrollbar-width: 6px
+
+                            HorizontalBox {
+                                spacing: 16px
+                                // Cast cards
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Additional Info Sections
+            // Episodes (for series), Similar content, etc.
+        }
+    }
+}
+
+// ============================================================================
+// Player Screen - Ready for GStreamer Integration
+// ============================================================================
+
+export component PlayerScreen {
+    in property <string> media-id: "";
+    in property <string> media-title: "";
+    in property <bool> playing: false;
+    in property <float> position: 0.0; // 0.0 - 1.0
+    in property <int> current-time-ms: 0;
+    in property <int> duration-ms: 0;
+    in property <float> volume: 1.0; // 0.0 - 1.0
+    in property <bool> muted: false;
+    in property <float> playback-speed: 1.0;
+    in property <bool> fullscreen: false;
+    in property <int> subtitle-track: -1;
+    in property <int> audio-track: -1;
+    in property <int> available-subtitles: 0;
+    in property <int> available-audio-tracks: 0;
+    in property <bool> loading: false;
+    in property <string> error-message: "";
+    
+    in callback play-pause();
+    in callback seek(float);
+    in callback set-volume(float);
+    in callback toggle-mute();
+    in callback set-speed(float);
+    in callback set-subtitle-track(int);
+    in callback set-audio-track(int);
+    in callback toggle-fullscreen();
+    in callback go-back();
+    in callback go-fullscreen();
+    in callback exit-fullscreen();
+    in callback video-area-ready();
+
+    width: 100%;
+    height: 100%;
+
+    if root.loading && root.error-message == "" : PageLoader {
+        message: "Cargando reproductor..."
+        fullscreen: true
+    } else if root.error-message != "" : Rectangle {
+        background: ThemeColors.background;
+        width: 100%;
+        height: 100%;
+
+        VerticalBox {
+            alignment: center;
+            spacing: 20px;
+
+            ErrorState {
+                title: "Error de reproducción"
+                message: root.error-message
+                button-text: "Reintentar"
+                clicked => root.go-back()
+            }
+
+            GhostButton {
+                text: "Volver a detalles"
+                clicked => root.go-back()
+            }
+        }
+    } else : Rectangle {
+        background: ThemeColors.background;
+        width: 100%;
+        height: 100%;
+
+        // Video Area - This is where GStreamer video sink will render
+        Rectangle {
+            id: video-area
+            width: 100%;
+            height: 100%;
+            background: ThemeColors.background;
+            clip: true;
+
+            // Video sink area - GStreamer will render here
+            // The native window handle will be obtained from this rectangle
+            Rectangle {
+                id: video-sink-area
+                width: 100%;
+                height: 100%;
+                background: ThemeColors.background;
+                
+                // Trigger video-area-ready when the area has valid dimensions
+                // This ensures the native window handle is available
+                property <bool> ready: width > 0 && height > 0
+                changed(ready) => {
+                    if (ready) {
+                        root.video-area-ready();
+                    }
+                }
+
+            // Placeholder for GStreamer video sink
+            // On Linux: waylandsink/xvimagesink/glimagesink
+            // On Windows: d3d11videosink
+            // The video sink window handle will be set via gst_video_overlay_set_window_handle()
+            
+            if !root.playing && root.current-time-ms == 0 : Rectangle {
+                width: 100%;
+                height: 100%;
+                background: ThemeColors.background;
+
+                VerticalBox {
+                    alignment: center;
+                    spacing: 20px;
+
+                    Image {
+                        source: "assets/images/video-placeholder.svg";
+                        width: 120px;
+                        height: 120px;
+                        color: ThemeColors.text-muted;
+                    }
+
+                    Text {
+                        text: root.media-title
+                        color: ThemeColors.text-primary
+                        font-size: 24px
+                        font-weight: 600
+                    }
+
+                    Text {
+                        text: "Preparando reproducción..."
+                        color: ThemeColors.text-secondary
+                        font-size: 16px
+                    }
+                }
+            }
+
+            // Loading overlay
+            if root.loading : Rectangle {
+                width: 100%;
+                height: 100%;
+                background: ThemeColors.overlay-background;
+
+                VerticalBox {
+                    alignment: center;
+                    spacing: 16px;
+
+                    Rectangle {
+                        width: 48px;
+                        height: 48px;
+                        background: ThemeColors.accent;
+                        border-radius: 24px;
+                    }
+
+                    Text {
+                        text: "Buffering..."
+                        color: ThemeColors.text-primary
+                        font-size: 16px
+                    }
+                }
+            }
+        }
+
+        // Controls Overlay (shown on hover or touch)
+        if !root.fullscreen || root.playing : Rectangle {
+            id: controls-overlay
+            width: 100%;
+            height: 100%;
+            pointer-events: root.fullscreen ? auto : (has-hover ? auto : none);
+            background: transparent;
+
+            // Top Bar
+            VerticalBox {
+                spacing: 0px
+                width: 100%
+                height: 100%
+
+                // Top controls
+                if root.fullscreen : Rectangle {
+                    height: 56px;
+                    background: linear-gradient(180deg, ThemeColors.overlay-background 0%, transparent 100%);
+                    padding: 12px 24px;
+
+                    HorizontalBox {
+                        spacing: 16px
+                        alignment: center
+                        width: 100%
+
+                        IconButton {
+                            icon: "assets/icons/arrow-left.svg"
+                            tooltip: "Salir de pantalla completa / Volver"
+                            clicked => root.exit-fullscreen()
+                        }
+
+                        Text {
+                            text: root.media-title
+                            color: ThemeColors.text-primary
+                            font-size: 16px
+                            font-weight: 500
+                        }
+                    }
+                }
+
+                // Spacer to push controls to bottom
+                Rectangle {
+                    height: root.fullscreen ? 0px : (100% - 140px);
+                    background: transparent;
+                }
+
+                // Bottom Controls
+                Rectangle {
+                    height: 140px;
+                    background: linear-gradient(0deg, ThemeColors.overlay-background 0%, transparent 100%);
+                    padding: 0px 24px 24px 24px;
+
+                    VerticalBox {
+                        spacing: 12px
+                        width: 100%
+                        height: 100%
+
+                        // Progress Bar
+                        Rectangle {
+                            height: 4px;
+                            background: ThemeColors.player-progress-bg;
+                            border-radius: 2px;
+
+                            // Buffered
+                            Rectangle {
+                                width: root.position * 100%;
+                                height: 100%;
+                                background: ThemeColors.player-progress-buffer;
+                                border-radius: 2px;
+                            }
+
+                            // Played
+                            Rectangle {
+                                width: root.position * 100%;
+                                height: 100%;
+                                background: ThemeColors.player-progress-fill;
+                                border-radius: 2px;
+                            }
+
+                            // Handle
+                            Rectangle {
+                                width: 16px;
+                                height: 16px;
+                                background: ThemeColors.player-progress-hover;
+                                border-radius: 8px;
+                                x: root.position * 100% - 8px;
+                                y: -6px;
+                                animate x { duration: 50ms; easing: ease-out; }
+                            }
+                        }
+
+                        // Time Labels
+                        HorizontalBox {
+                            spacing: 16px
+                            width: 100%
+
+                            Text {
+                                text: format-time(root.current-time-ms)
+                                color: ThemeColors.text-primary
+                                font-size: 12px
+                                font-variant: tabular-nums
+                            }
+
+                            HorizontalBox {
+                                horizontal-alignment: right
+                                width: 100%
+
+                                Text {
+                                    text: format-time(root.duration-ms)
+                                    color: ThemeColors.text-secondary
+                                    font-size: 12px
+                                    font-variant: tabular-nums
+                                }
+                            }
+                        }
+
+                        // Main Controls
+                        HorizontalBox {
+                            spacing: 24px
+                            alignment: center
+                            width: 100%
+
+                            // Left: Playback controls
+                            HorizontalBox {
+                                spacing: 8px
+
+                                IconButton {
+                                    icon: "assets/icons/skip-back.svg"
+                                    tooltip: "Retroceder 10s"
+                                    background-color: transparent
+                                    hover-color: ThemeColors.surface-hover
+                                    icon-color: ThemeColors.text-primary
+                                    clicked => {
+                                        // Seek -10s would be handled here
+                                    }
+                                }
+
+                                if root.playing : IconButton {
+                                    icon: "assets/icons/pause.svg"
+                                    tooltip: "Pausar"
+                                    background-color: ThemeColors.accent
+                                    hover-color: ThemeColors.primary-hover
+                                    icon-color: ThemeColors.text-on-primary
+                                    width: 56px
+                                    height: 56px
+                                    clicked => root.play-pause()
+
+                                    Image {
+                                        source: "assets/icons/pause.svg"
+                                        width: 24px
+                                        height: 24px
+                                        color: ThemeColors.text-on-primary
+                                        x: 16px
+                                        y: 16px
+                                    }
+                                } else : IconButton {
+                                    icon: "assets/icons/play.svg"
+                                    tooltip: "Reproducir"
+                                    background-color: ThemeColors.accent
+                                    hover-color: ThemeColors.primary-hover
+                                    icon-color: ThemeColors.text-on-primary
+                                    width: 56px
+                                    height: 56px
+                                    clicked => root.play-pause()
+
+                                    Image {
+                                        source: "assets/icons/play.svg"
+                                        width: 24px
+                                        height: 24px
+                                        color: ThemeColors.text-on-primary
+                                        x: 18px
+                                        y: 16px
+                                    }
+                                }
+
+                                IconButton {
+                                    icon: "assets/icons/skip-forward.svg"
+                                    tooltip: "Adelantar 10s"
+                                    background-color: transparent
+                                    hover-color: ThemeColors.surface-hover
+                                    icon-color: ThemeColors.text-primary
+                                    clicked => {
+                                        // Seek +10s
+                                    }
+                                }
+                            }
+
+                            // Center: Speed, Subtitles, Audio
+                            HorizontalBox {
+                                spacing: 16px
+                                horizontal-alignment: center
+                                width: 100%
+
+                                // Playback Speed
+                                TouchArea {
+                                    width: 72px;
+                                    height: 36px;
+
+                                    Rectangle {
+                                        width: 72px;
+                                        height: 36px;
+                                        background: has-hover ? ThemeColors.surface-hover : transparent;
+                                        border-radius: 18px;
+
+                                        HorizontalBox {
+                                            alignment: center
+                                            spacing: 6px
+
+                                            Text {
+                                                text: "${root.playback_speed}x"
+                                                color: has-hover ? ThemeColors.accent : ThemeColors.text-secondary
+                                                font-size: 13px
+                                                font-weight: 500
+                                            }
+
+                                            Image {
+                                                source: "assets/icons/chevron-down.svg"
+                                                width: 14px
+                                                height: 14px
+                                                color: ThemeColors.text-muted
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Subtitles
+                                if root.available-subtitles > 0 : TouchArea {
+                                    width: 44px;
+                                    height: 44px;
+
+                                    Rectangle {
+                                        width: 44px;
+                                        height: 44px;
+                                        background: root.subtitle-track >= 0 ? ThemeColors.accent-light : (has-hover ? ThemeColors.surface-hover : transparent);
+                                        border-radius: 22px;
+                                        border-width: root.subtitle-track >= 0 ? 1px : 0px;
+                                        border-color: ThemeColors.accent;
+
+                                        Image {
+                                            source: "assets/icons/subtitles.svg"
+                                            width: 20px
+                                            height: 20px
+                                            color: root.subtitle-track >= 0 ? ThemeColors.accent : (has-hover ? ThemeColors.accent : ThemeColors.text-secondary);
+                                            x: 12px;
+                                            y: 12px;
+                                        }
+                                    }
+                                }
+
+                                // Audio Tracks
+                                if root.available-audio-tracks > 1 : TouchArea {
+                                    width: 44px;
+                                    height: 44px;
+
+                                    Rectangle {
+                                        width: 44px;
+                                        height: 44px;
+                                        background: has-hover ? ThemeColors.surface-hover : transparent;
+                                        border-radius: 22px;
+
+                                        Image {
+                                            source: "assets/icons/audio.svg"
+                                            width: 20px
+                                            height: 20px
+                                            color: has-hover ? ThemeColors.accent : ThemeColors.text-secondary;
+                                            x: 12px;
+                                            y: 12px;
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Right: Volume & Fullscreen
+                            HorizontalBox {
+                                spacing: 12px
+                                horizontal-alignment: end
+
+                                // Volume
+                                TouchArea {
+                                    width: 140px;
+                                    height: 44px;
+
+                                    HorizontalBox {
+                                        alignment: center
+                                        spacing: 8px
+
+                                        IconButton {
+                                            icon: root.muted || root.volume == 0.0 ? "assets/icons/volume-off.svg" : (root.volume < 0.5 ? "assets/icons/volume-down.svg" : "assets/icons/volume-up.svg")
+                                            icon-color: ThemeColors.text-primary
+                                            background-color: transparent
+                                            hover-color: ThemeColors.surface-hover
+                                            width: 44px
+                                            height: 44px
+                                            clicked => root.toggle-mute()
+                                        }
+
+                                        if !root.muted && root.volume > 0.0 : VolumeSlider {
+                                            value: root.volume
+                                            min-value: 0.0
+                                            max-value: 1.0
+                                            width: 80px
+                                            value-changed(v) => root.set-volume(v)
+                                        }
+                                    }
+                                }
+
+                                // Fullscreen
+                                IconButton {
+                                    icon: root.fullscreen ? "assets/icons/fullscreen-exit.svg" : "assets/icons/fullscreen.svg"
+                                    tooltip: root.fullscreen ? "Salir de pantalla completa" : "Pantalla completa"
+                                    background-color: transparent
+                                    hover-color: ThemeColors.surface-hover
+                                    icon-color: ThemeColors.text-primary
+                                    clicked => root.toggle-fullscreen()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Helper function for time formatting
+    // Formats milliseconds to HH:MM:SS or MM:SS format
+    function format-time(ms: int) -> string {
+        if (ms < 0) {
+            return "--:--";
+        }
+        let total-seconds = ms / 1000;
+        let hours = total-seconds / 3600;
+        let minutes = (total-seconds % 3600) / 60;
+        let seconds = total-seconds % 60;
+        if (hours > 0) {
+            return "${hours}:${minutes:02}:${seconds:02}";
+        } else {
+            return "${minutes}:${seconds:02}";
+        }
+    }
+}
+
+// ============================================================================
+// Continue Watching Screen
+// ============================================================================
+
+export component ContinueWatchingScreen {
+    in property <bool> loading: false;
+    in property <string> error-message: "";
+    in callback retry();
+    in callback play(string);
+    in callback remove(string);
+
+    width: 100%;
+    height: 100%;
+
+    if root.loading : PageLoader { message: "Cargando historial..." fullscreen: true }
+    else if root.error-message != "" : ErrorState { title: "Error" message: root.error-message button-text: "Reintentar" clicked => root.retry() }
+    else : ScrollView {
+        width: 100%; height: 100%;
+        vertical: true; horizontal: false;
+        scrollbar-width: 8px; scrollbar-color: ThemeColors.scrollbar-thumb;
+
+        VerticalBox {
+            padding: 24px;
+            spacing: 24px;
+            width: 100%;
+
+            SectionHeader {
+                title: "Continuar viendo"
+                subtitle: "Retoma donde lo dejaste"
+            }
+
+            // Content cards with progress bars
+        }
+    }
+}
+
+// ============================================================================
+// My List Screen
+// ============================================================================
+
+export component MyListScreen {
+    in property <bool> loading: false;
+    in property <string> error-message: "";
+    in callback retry();
+    in callback remove(string);
+    in callback open-detail(string);
+
+    width: 100%;
+    height: 100%;
+
+    if root.loading : PageLoader { message: "Cargando mi lista..." fullscreen: true }
+    else if root.error-message != "" : ErrorState { title: "Error" message: root.error-message button-text: "Reintentar" clicked => root.retry() }
+    else : ScrollView {
+        width: 100%; height: 100%;
+        vertical: true; horizontal: false;
+        scrollbar-width: 8px; scrollbar-color: ThemeColors.scrollbar-thumb;
+
+        VerticalBox {
+            padding: 24px;
+            spacing: 24px;
+            width: 100%;
+
+            SectionHeader {
+                title: "Mi lista"
+                subtitle: "Contenido guardado para ver después"
+            }
+
+            // Content cards
+        }
+    }
+}
+
+// ============================================================================
+// History Screen
+// ============================================================================
+
+export component HistoryScreen {
+    in property <bool> loading: false;
+    in property <string> error-message: "";
+    in callback retry();
+    in callback clear();
+    in callback remove(string);
+    in callback play(string);
+
+    width: 100%;
+    height: 100%;
+
+    if root.loading : PageLoader { message: "Cargando historial..." fullscreen: true }
+    else if root.error-message != "" : ErrorState { title: "Error" message: root.error-message button-text: "Reintentar" clicked => root.retry() }
+    else : ScrollView {
+        width: 100%; height: 100%;
+        vertical: true; horizontal: false;
+        scrollbar-width: 8px; scrollbar-color: ThemeColors.scrollbar-thumb;
+
+        VerticalBox {
+            padding: 24px;
+            spacing: 24px;
+            width: 100%;
+
+            SectionHeader {
+                title: "Historial"
+                subtitle: "Tu historial de visualización"
+                action-text: "Limpiar historial"
+                action => root.clear()
+            }
+
+            // History items grouped by date
+        }
+    }
+}
+
+// ============================================================================
+// Profile Screen
+// ============================================================================
+
+export component ProfileScreen {
+    in property <string> display-name: "";
+    in property <string> email: "";
+    in property <string> photo-url: "";
+    in property <bool> loading: false;
+    in property <string> error-message: "";
+    in property <string> success-message: "";
+    in callback update-profile(string, string); // displayName, photoUrl
+    in callback change-password();
+    in callback sign-out();
+
+    width: 100%;
+    height: 100%;
+
+    ScrollView {
+        width: 100%;
+        height: 100%;
+        vertical: true; horizontal: false;
+        scrollbar-width: 8px; scrollbar-color: ThemeColors.scrollbar-thumb;
+
+        VerticalBox {
+            padding: 24px;
+            spacing: 32px;
+            width: 100%;
+
+            // Profile Header
+            Rectangle {
+                height: 200px;
+                background: ThemeColors.background-elevated;
+                border-radius: 16px;
+                border-width: 1px;
+                border-color: ThemeColors.surface-border;
+
+                HorizontalBox {
+                    padding: 32px;
+                    spacing: 24px;
+                    alignment: center;
+
+                    ProfileAvatar {
+                        image-url: root.photo-url
+                        name: root.display-name
+                        size: 120
+                        border: true
+                    }
+
+                    VerticalBox {
+                        spacing: 8px;
+                        alignment: start;
+
+                        Text {
+                            text: root.display-name
+                            color: ThemeColors.text-primary
+                            font-size: 28px
+                            font-weight: 700
+                        }
+
+                        Text {
+                            text: root.email
+                            color: ThemeColors.text-secondary
+                            font-size: 16px
+                        }
+
+                        if root.success-message != "" : Text {
+                            text: root.success-message
+                            color: ThemeColors.success
+                            font-size: 13px
+                        }
+
+                        if root.error-message != "" : Text {
+                            text: root.error-message
+                            color: ThemeColors.error
+                            font-size: 13px
+                        }
+                    }
+                }
+            }
+
+            // Profile Form
+            Rectangle {
+                background: ThemeColors.background-elevated;
+                border-radius: 16px;
+                border-width: 1px;
+                border-color: ThemeColors.surface-border;
+                padding: 24px;
+
+                VerticalBox {
+                    spacing: 20px;
+
+                    SectionHeader { title: "Información del perfil" }
+
+                    StyledTextInput {
+                        placeholder: "Nombre para mostrar"
+                        text: root.display-name
+                        edited-text => root.display-name = self.text
+                    }
+
+                    // Photo URL input (or upload button)
+                    HorizontalBox {
+                        spacing: 12px
+
+                        StyledTextInput {
+                            placeholder: "URL de foto de perfil (opcional)"
+                            text: root.photo-url
+                            edited-text => root.photo-url = self.text
+                        }
+
+                        SecondaryButton {
+                            text: "Subir imagen"
+                            full-width: false
+                        }
+                    }
+
+                    PrimaryButton {
+                        text: "Guardar cambios"
+                        full-width: false
+                        loading: root.loading
+                        clicked => root.update-profile(root.display-name, root.photo-url)
+                    }
+                }
+            }
+
+            // Security Section
+            Rectangle {
+                background: ThemeColors.background-elevated;
+                border-radius: 16px;
+                border-width: 1px;
+                border-color: ThemeColors.surface-border;
+                padding: 24px;
+
+                VerticalBox {
+                    spacing: 20px;
+
+                    SectionHeader { title: "Seguridad" }
+
+                    SecondaryButton {
+                        text: "Cambiar contraseña"
+                        full-width: false
+                        clicked => root.change-password()
+                    }
+
+                    Text {
+                        text: "La autenticación se gestiona a través de Firebase. Los cambios de contraseña se realizan de forma segura."
+                        color: ThemeColors.text-muted
+                        font-size: 13px
+                        wrap: word-wrap
+                    }
+                }
+            }
+
+            // Danger Zone
+            Rectangle {
+                background: ThemeColors.background-elevated;
+                border-radius: 16px;
+                border-width: 1px;
+                border-color: ThemeColors.surface-border;
+                padding: 24px;
+
+                VerticalBox {
+                    spacing: 20px;
+
+                    SectionHeader { title: "Zona de peligro" }
+
+                    DangerButton {
+                        text: "Cerrar sesión"
+                        full-width: false
+                        clicked => root.sign-out()
+                    }
+
+                    Text {
+                        text: "Cerrarás la sesión en este dispositivo. Tendrás que iniciar sesión de nuevo para acceder."
+                        color: ThemeColors.text-muted
+                        font-size: 13px
+                        wrap: word-wrap
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ============================================================================
+// Settings Screen
+// ============================================================================
+
+export component SettingsScreen {
+    in property <string> theme: "dark"; // dark, light, system
+    in property <bool> animations: true;
+    in property <bool> autoplay: false;
+    in property <float> default-volume: 0.8;
+    in property <int> subtitle-size: 18;
+    in property <string> subtitle-color: "#FFFFFF";
+    in property <bool> subtitle-outline: true;
+    in property <bool> loading: false;
+    in property <string> success-message: "";
+    in callback update-settings();
+    in callback clear-cache();
+    in callback export-data();
+
+    width: 100%;
+    height: 100%;
+
+    ScrollView {
+        width: 100%;
+        height: 100%;
+        vertical: true; horizontal: false;
+        scrollbar-width: 8px; scrollbar-color: ThemeColors.scrollbar-thumb;
+
+        VerticalBox {
+            padding: 24px;
+            spacing: 32px;
+            width: 100%;
+
+            // Appearance
+            Rectangle {
+                background: ThemeColors.background-elevated;
+                border-radius: 16px;
+                border-width: 1px;
+                border-color: ThemeColors.surface-border;
+                padding: 24px;
+
+                VerticalBox {
+                    spacing: 20px;
+
+                    SectionHeader { title: "Apariencia" }
+
+                    // Theme Selector
+                    VerticalBox {
+                        spacing: 8px
+
+                        Text { text: "Tema" color: ThemeColors.text-primary font-size: 14px font-weight: 500 }
+
+                        HorizontalBox { spacing: 12px
+
+                            GhostButton {
+                                text: "Oscuro"
+                                full-width: true
+                                loading: root.theme == "dark"
+                            }
+
+                            GhostButton {
+                                text: "Claro"
+                                full-width: true
+                                loading: root.theme == "light"
+                            }
+
+                            GhostButton {
+                                text: "Sistema"
+                                full-width: true
+                                loading: root.theme == "system"
+                            }
+                        }
+                    }
+
+                    // Animations Toggle
+                    HorizontalBox {
+                        spacing: 16px
+                        alignment: center
+
+                        VerticalBox {
+                            spacing: 4px
+
+                            Text { text: "Animaciones" color: ThemeColors.text-primary font-size: 14px font-weight: 500 }
+                            Text { text: "Transiciones suaves en la interfaz" color: ThemeColors.text-muted font-size: 12px }
+                        }
+
+                        StyledCheckBox {
+                            text: ""
+                            checked: root.animations
+                        }
+                    }
+                }
+            }
+
+            // Playback
+            Rectangle {
+                background: ThemeColors.background-elevated;
+                border-radius: 16px;
+                border-width: 1px;
+                border-color: ThemeColors.surface-border;
+                padding: 24px;
+
+                VerticalBox {
+                    spacing: 20px;
+
+                    SectionHeader { title: "Reproducción" }
+
+                    // Autoplay
+                    HorizontalBox {
+                        spacing: 16px
+                        alignment: center
+
+                        VerticalBox {
+                            spacing: 4px
+
+                            Text { text: "Reproducción automática" color: ThemeColors.text-primary font-size: 14px font-weight: 500 }
+                            Text { text: "Reproducir siguiente episodio automáticamente" color: ThemeColors.text-muted font-size: 12px }
+                        }
+
+                        StyledCheckBox {
+                            text: ""
+                            checked: root.autoplay
+                        }
+                    }
+
+                    // Default Volume
+                    VerticalBox {
+                        spacing: 8px
+
+                        HorizontalBox {
+                            spacing: 16px
+                            alignment: center
+
+                            Text { text: "Volumen por defecto" color: ThemeColors.text-primary font-size: 14px font-weight: 500 }
+                            Text { text: "${(root.default-volume * 100).to_fixed(0)}%" color: ThemeColors.text-secondary font-size: 13px }
+                        }
+
+                        StyledSlider {
+                            value: root.default-volume
+                            min-value: 0.0
+                            max-value: 1.0
+                        }
+                    }
+                }
+            }
+
+            // Subtitles
+            Rectangle {
+                background: ThemeColors.background-elevated;
+                border-radius: 16px;
+                border-width: 1px;
+                border-color: ThemeColors.surface-border;
+                padding: 24px;
+
+                VerticalBox {
+                    spacing: 20px;
+
+                    SectionHeader { title: "Subtítulos" }
+
+                    // Font Size
+                    VerticalBox {
+                        spacing: 8px
+
+                        HorizontalBox {
+                            spacing: 16px
+                            alignment: center
+
+                            Text { text: "Tamaño de fuente" color: ThemeColors.text-primary font-size: 14px font-weight: 500 }
+                            Text { text: "${root.subtitle-size}px" color: ThemeColors.text-secondary font-size: 13px }
+                        }
+
+                        StyledSlider {
+                            value: root.subtitle-size.to_float()
+                            min-value: 12.0
+                            max-value: 28.0
+                        }
+                    }
+
+                    // Color
+                    VerticalBox {
+                        spacing: 8px
+
+                        Text { text: "Color" color: ThemeColors.text-primary font-size: 14px font-weight: 500 }
+
+                        HorizontalBox {
+                            spacing: 8px
+
+                            // Color picker would go here
+                            Rectangle {
+                                width: 40px;
+                                height: 40px;
+                                background: root.subtitle-color;
+                                border-radius: 8px;
+                                border-width: 2px;
+                                border-color: ThemeColors.surface-border;
+                            }
+
+                            GhostButton { text: "Cambiar" full-width: false }
+                        }
+                    }
+
+                    // Outline Toggle
+                    HorizontalBox {
+                        spacing: 16px
+                        alignment: center
+
+                        VerticalBox {
+                            spacing: 4px
+                            Text { text: "Contorno" color: ThemeColors.text-primary font-size: 14px font-weight: 500 }
+                            Text { text: "Añadir contorno a los subtítulos" color: ThemeColors.text-muted font-size: 12px }
+                        }
+                        StyledCheckBox { text: "" checked: root.subtitle-outline }
+                    }
+                }
+            }
+
+            // Data & Privacy
+            Rectangle {
+                background: ThemeColors.background-elevated;
+                border-radius: 16px;
+                border-width: 1px;
+                border-color: ThemeColors.surface-border;
+                padding: 24px;
+
+                VerticalBox {
+                    spacing: 20px;
+
+                    SectionHeader { title: "Datos y privacidad" }
+
+                    HorizontalBox { spacing: 12px
+
+                        SecondaryButton {
+                            text: "Limpiar caché"
+                            full-width: false
+                            clicked => root.clear-cache()
+                        }
+
+                        SecondaryButton {
+                            text: "Exportar mis datos"
+                            full-width: false
+                            clicked => root.export-data()
+                        }
+                    }
+
+                    Text {
+                        text: "Tu historial, lista y preferencias se almacenan de forma segura. Puedes exportar o eliminar tus datos en cualquier momento."
+                        color: ThemeColors.text-muted
+                        font-size: 13px
+                        wrap: word-wrap
+                    }
+                }
+            }
+
+            // About
+            Rectangle {
+                background: ThemeColors.background-elevated;
+                border-radius: 16px;
+                border-width: 1px;
+                border-color: ThemeColors.surface-border;
+                padding: 24px;
+
+                VerticalBox {
+                    spacing: 16px;
+                    alignment: center;
+
+                    Image {
+                        source: "assets/icons/logo.svg"
+                        width: 48px
+                        height: 48px
+                        color: ThemeColors.accent
+                    }
+
+                    Text { text: "Streaming Platform" color: ThemeColors.text-primary font-size: 18px font-weight: 700 }
+                    Text { text: "Versión 0.1.0" color: ThemeColors.text-secondary font-size: 14px }
+                    Text { text: "Desarrollado con Rust, Slint y GStreamer" color: ThemeColors.text-muted font-size: 13px }
+
+                    HorizontalBox { spacing: 16px
+
+                        GhostButton { text: "Licencias" full-width: false }
+                        GhostButton { text: "Privacidad" full-width: false }
+                        GhostButton { text: "Términos" full-width: false }
+                    }
+                }
+            }
+
+            // Save Button
+            PrimaryButton {
+                text: "Guardar configuración"
+                full-width: false
+                loading: root.loading
+                clicked => root.update-settings()
+            }
+        }
+    }
+}
